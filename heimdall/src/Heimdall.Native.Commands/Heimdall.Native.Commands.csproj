@@ -1,0 +1,73 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- L5 admin commands for a  Keen dedicated server (-plugin).
+       The bridge client, credential and save evidence are compiled in from
+       Heimdall.Native.Destination (L1) as linked sources, so there is one copy
+       of the channel rules. 0Harmony.dll must land beside this assembly; it is
+       used only for the player-chat prefix, on the pinned engine build. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Commands</AssemblyName>
+    <RootNamespace>Heimdall.Native.Commands</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+    <!-- heimdall/reference is gitignored and exists only in the main checkout. -->
+    <HarmonyReference Condition="'$(HarmonyReference)' == ''">$(MSBuildThisFileDirectory)..\..\reference\0Harmony.dll</HarmonyReference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Heimdall.Native.Destination\StagingFiles.cs" Link="Bridge\StagingFiles.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\ActivationGrant.cs" Link="Bridge\ActivationGrant.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\TransferWire.cs" Link="Bridge\TransferWire.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeCredential.cs" Link="Bridge\BridgeCredential.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeClient.cs" Link="Bridge\BridgeClient.cs" />
+    <Compile Include="..\Heimdall.Native.Shared\Engine\SaveEvidence.cs" Link="Shared\Engine\SaveEvidence.cs" />
+    <!-- The SDK v1 wire (slot names and rules): one copy shared with Heimdall.Sdk, no assembly reference. -->
+    <Compile Include="..\Heimdall.Sdk\SdkWire.cs" Link="Sdk\SdkWire.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyReference)</HintPath>
+    </Reference>
+    <!-- Engine: never copied, the plugin runs inside the server. -->
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(EngineRoot)\VRage.Math.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders">
+      <HintPath>$(EngineRoot)\SpaceEngineers.ObjectBuilders.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Slice H: MyRespawnComponent (medical rooms, survival kits) and MySpaceRespawnComponent. -->
+    <Reference Include="SpaceEngineers.Game">
+      <HintPath>$(EngineRoot)\SpaceEngineers.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

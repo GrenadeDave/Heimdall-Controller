@@ -1,0 +1,56 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- L1 slice F1: cluster identity sync and faction mirror (native plugin). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Registry</AssemblyName>
+    <RootNamespace>Heimdall.Native.Registry</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The Controller channel, shared with the Destination and Fence plugins. -->
+    <Compile Include="..\Heimdall.Native.Destination\BridgeClient.cs" Link="Channel\BridgeClient.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeCredential.cs" Link="Channel\BridgeCredential.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\StagingFiles.cs" Link="Channel\StagingFiles.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\TransferWire.cs" Link="Channel\TransferWire.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\ActivationGrant.cs" Link="Channel\ActivationGrant.cs" />
+    <!-- Binds a Steam ID to an identity in this world (F1 identity binding). -->
+    <Compile Include="..\Heimdall.Native.Destination\LabIdentity.cs" Link="Channel\LabIdentity.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Engine: never copied, the plugin runs inside the server. -->
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(EngineRoot)\VRage.Math.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+</Project>

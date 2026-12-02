@@ -1,0 +1,427 @@
+// Sector map, roster and inspector for the Atlas landing page.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, HListRow, Tooltip } from "controls.slint";
+
+export struct SectorItem {
+    id: string,
+    name: string,
+    subtitle: string,
+    description: string,
+    tip: string,
+    is-box: bool,
+    depth: int,
+    nx: float,
+    ny: float,
+    nrx: float,
+    nry: float,
+}
+
+export struct BodyItem {
+    name: string,
+    nx: float,
+    ny: float,
+    nr: float,
+    sector-index: int,
+}
+
+export struct InfoRow {
+    label: string,
+    value: string,
+}
+
+export component AtlasMap inherits Rectangle {
+    in property <[SectorItem]> sectors;
+    in property <[BodyItem]> bodies;
+    in property <image> planet;
+    in property <int> selected;
+    in property <string> world;
+    in property <string> caption;
+    in-out property <bool> show-boundaries: true;
+    in property <bool> has-data;
+    in property <string> empty-title;
+    in property <string> empty-body;
+    callback select(int);
+    property <length> side: min(self.width, self.height - 56px) - 24px;
+    property <length> ox: (self.width - self.side) / 2;
+    property <length> oy: 56px + (self.height - 56px - self.side) / 2;
+    property <int> tip-index: -1;
+    property <length> tip-x;
+    property <length> tip-y;
+    clip: true;
+    accessible-role: groupbox;
+    accessible-label: root.world + " sector map";
+
+    for s[i] in root.sectors: Rectangle {
+        property <bool> shown: root.show-boundaries || !s.is-box;
+        visible: self.shown;
+        x: root.ox + (s.nx - s.nrx) * root.side;
+        y: root.oy + (s.ny - s.nry) * root.side;
+        width: 2 * s.nrx * root.side;
+        height: 2 * s.nry * root.side;
+        border-radius: s.is-box ? 4px : self.width / 2;
+        border-width: i == root.selected ? 2px : 1px;
+        border-color: i == root.selected ? Theme.cyan : (ta.has-hover || fs.has-focus) ? #6fd5ee : s.depth == 0 ? #2b5c74 : #3d84a3;
+        background: i == root.selected ? #39d0f01f : ta.has-hover ? #39d0f00f : s.is-box ? #0d22301a : transparent;
+        drop-shadow-blur: i == root.selected ? 16px : 0px;
+        drop-shadow-color: #39d0f066;
+        animate border-color, background { duration: Theme.fast; }
+        accessible-role: button;
+        accessible-label: s.name;
+        accessible-description: s.tip;
+        accessible-item-selected: i == root.selected;
+        accessible-action-default => { root.select(i); }
+        forward-focus: fs;
+        fs := FocusScope {
+            enabled: parent.shown;
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == Key.Space) {
+                    root.select(i);
+                    return accept;
+                }
+                if (event.text == Key.Escape) {
+                    root.tip-index = -1;
+                    return accept;
+                }
+                return reject;
+            }
+            changed has-focus => {
+                if (self.has-focus) {
+                    root.tip-index = i;
+                    root.tip-x = parent.x + parent.width / 2;
+                    root.tip-y = parent.y + min(parent.height / 2, 40px);
+                } else if (root.tip-index == i) {
+                    root.tip-index = -1;
+                }
+            }
+        }
+        ta := TouchArea {
+            enabled: parent.shown;
+            mouse-cursor: pointer;
+            clicked => { root.select(i); }
+            changed has-hover => {
+                if (self.has-hover) {
+                    root.tip-index = i;
+                } else if (root.tip-index == i) {
+                    root.tip-index = -1;
+                }
+            }
+            changed mouse-x => {
+                if (self.has-hover) {
+                    root.tip-x = parent.x + self.mouse-x;
+                    root.tip-y = parent.y + self.mouse-y;
+                }
+            }
+            changed mouse-y => {
+                if (self.has-hover) {
+                    root.tip-x = parent.x + self.mouse-x;
+                    root.tip-y = parent.y + self.mouse-y;
+                }
+            }
+        }
+        if s.is-box && root.side > 420px: Text {
+            x: 0;
+            y: parent.height + 3px;
+            width: max(parent.width, 120px);
+            text: s.name;
+            font-size: 11px;
+            color: i == root.selected ? Theme.text : #7f9cae;
+            accessible-role: none;
+        }
+    }
+
+    for b in root.bodies: Rectangle {
+        property <length> d: max(2 * b.nr * root.side, 44px);
+        x: root.ox + b.nx * root.side - self.d / 2;
+        y: root.oy + b.ny * root.side - self.d / 2;
+        width: self.d;
+        height: self.d;
+        Image {
+            source: root.planet;
+            width: parent.d;
+            height: parent.d;
+            accessible-role: none;
+        }
+        TouchArea {
+            mouse-cursor: pointer;
+            clicked => { root.select(b.sector-index); }
+            changed has-hover => {
+                if (self.has-hover) {
+                    root.tip-index = b.sector-index;
+                    root.tip-x = parent.x + parent.width;
+                    root.tip-y = parent.y + parent.height / 2;
+                } else if (root.tip-index == b.sector-index) {
+                    root.tip-index = -1;
+                }
+            }
+        }
+        Rectangle {
+            x: parent.d + 2px;
+            y: parent.d / 2 - 3px;
+            width: 5px;
+            height: 5px;
+            border-radius: 2.5px;
+            background: Theme.cyan;
+        }
+        Rectangle {
+            x: parent.d + 4px;
+            y: parent.d / 2 - 1px;
+            width: 26px;
+            height: 1px;
+            background: Theme.cyan;
+        }
+        Text {
+            x: parent.d + 34px;
+            y: parent.d / 2 - 11px;
+            text: b.name;
+            font-size: 16px;
+            font-weight: 600;
+            color: Theme.text;
+            accessible-role: none;
+        }
+    }
+
+    // Header row: world name, caption and the boundary toggle.
+    Text {
+        x: 16px;
+        y: 10px;
+        text: root.world;
+        font-size: Theme.title;
+        font-weight: 600;
+        color: Theme.text;
+    }
+    Text {
+        x: 16px;
+        y: 38px;
+        width: root.width - 220px;
+        text: root.caption;
+        font-size: Theme.small;
+        color: Theme.text-dim;
+        overflow: elide;
+    }
+    if root.has-data: HButton {
+        x: root.width - self.width - 8px;
+        y: 8px;
+        width: self.min-width;
+        height: 40px;
+        icon: Glyph.layers;
+        label: root.show-boundaries ? "Hide boundaries" : "Show boundaries";
+        description: "Toggles the box sector outlines on the map";
+        font-size: 13px;
+        clicked => { root.show-boundaries = !root.show-boundaries; }
+    }
+
+    if !root.has-data: VerticalLayout {
+        x: (root.width - self.width) / 2;
+        y: (root.height - 170px) / 2;
+        width: min(root.width - 32px, 360px);
+        height: 170px;
+        alignment: start;
+        spacing: 8px;
+        Icon { text: Glyph.globe; font-size: 34px; color: Theme.text-faint; }
+        Text {
+            text: root.empty-title;
+            font-size: 17px;
+            font-weight: 600;
+            color: Theme.text;
+            horizontal-alignment: center;
+        }
+        Text {
+            text: root.empty-body;
+            font-size: 13px;
+            color: Theme.text-dim;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+    }
+
+    if root.tip-index >= 0 && root.tip-index < root.sectors.length: Tooltip {
+        text: root.sectors[root.tip-index].tip;
+        x: min(max(root.tip-x + 14px, 8px), root.width - self.width - 8px);
+        y: root.tip-y + 18px + self.height > root.height - 8px ? max(root.tip-y - self.height - 10px, 8px) : root.tip-y + 18px;
+    }
+}
+
+export component Roster inherits Panel {
+    in property <[SectorItem]> sectors;
+    in property <int> selected;
+    in property <string> lobby-name;
+    in property <string> summary;
+    callback select(int);
+    accessible-role: groupbox;
+    accessible-label: "Sectors";
+    VerticalLayout {
+        padding: 14px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 10px;
+            height: 30px;
+            Icon { text: Glyph.list; width: 22px; }
+            Text {
+                text: "Sectors";
+                font-size: 17px;
+                font-weight: 600;
+                color: Theme.text;
+                vertical-alignment: center;
+            }
+            Text {
+                text: root.summary;
+                font-size: Theme.small;
+                color: Theme.cyan;
+                horizontal-alignment: right;
+                vertical-alignment: center;
+            }
+        }
+        Rectangle { height: 1px; background: Theme.hairline; }
+        Flickable {
+            accessible-role: list;
+            accessible-label: "Sectors and standalone worlds";
+            VerticalLayout {
+                alignment: start;
+                spacing: 2px;
+                for s[i] in root.sectors: HListRow {
+                    title: s.name;
+                    subtitle: s.subtitle;
+                    description: s.description;
+                    is-box: s.is-box;
+                    depth: s.depth;
+                    selected: i == root.selected;
+                    clicked => { root.select(i); }
+                    step(d) => { root.select(max(0, min(root.sectors.length - 1, root.selected + d))); }
+                }
+                if root.sectors.length == 0: Text {
+                    text: "Sectors appear here once the Controller answers.";
+                    color: Theme.text-dim;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                }
+                if root.lobby-name != "": Rectangle { height: 8px; }
+                if root.lobby-name != "": HListRow {
+                    title: root.lobby-name;
+                    subtitle: "Lobby";
+                    description: "Standalone world, not part of the sector map";
+                    is-box: false;
+                    depth: 0;
+                    selected: root.selected == -2;
+                    clicked => { root.select(-2); }
+                    step(d) => { if (d < 0) { root.select(root.sectors.length - 1); } }
+                }
+            }
+        }
+    }
+}
+
+export component Inspector inherits Panel {
+    in property <string> kicker;
+    in property <string> title;
+    in property <string> subtitle;
+    in property <int> subtitle-tone;
+    in property <[InfoRow]> rows;
+    in property <image> planet;
+    in property <bool> show-planet;
+    in property <string> footnote;
+    in property <bool> show-transfers: true;
+    callback transfers;
+    clip: true;
+    accessible-role: groupbox;
+    accessible-label: "Selection details";
+    if root.show-planet: Image {
+        // Pushed right and dimmed so a long sector title stays readable over it.
+        x: parent.width - 130px;
+        y: -40px;
+        width: 210px;
+        height: 210px;
+        source: root.planet;
+        opacity: 0.6;
+        accessible-role: none;
+    }
+    VerticalLayout {
+        padding: 22px;
+        spacing: 6px;
+        Text { text: root.kicker; color: Theme.cyan; font-size: 13px; }
+        Text {
+            text: root.title;
+            color: Theme.text;
+            font-size: 26px;
+            font-weight: 600;
+            wrap: word-wrap;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            height: 20px;
+            Rectangle {
+                width: 8px;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: Theme.tone-color(root.subtitle-tone);
+                }
+            }
+            Text {
+                text: root.subtitle;
+                color: Theme.text-dim;
+                font-size: 13px;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+        }
+        Rectangle { height: 10px; }
+        for r in root.rows: VerticalLayout {
+            vertical-stretch: 0;
+            Rectangle { height: 1px; background: Theme.hairline; }
+            HorizontalLayout {
+                min-height: 40px;
+                spacing: 12px;
+                Text {
+                    text: r.label;
+                    color: Theme.text-dim;
+                    font-size: 13px;
+                    vertical-alignment: center;
+                    horizontal-stretch: 0;
+                }
+                Text {
+                    text: r.value;
+                    color: Theme.text;
+                    font-size: 13px;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.hairline; }
+        Rectangle { height: 10px; }
+        if root.show-transfers: HButton {
+            icon: Glyph.transfer;
+            label: "Transfers";
+            description: "Grid transfers for this sector (not available yet)";
+            primary: true;
+            clicked => { root.transfers(); }
+        }
+        Rectangle { vertical-stretch: 1; }
+        Text {
+            text: root.footnote;
+            color: Theme.text-faint;
+            font-size: 11px;
+            wrap: word-wrap;
+        }
+    }
+}
+
+export component Stat inherits HorizontalLayout {
+    in property <string> icon;
+    in property <string> value;
+    in property <string> label;
+    spacing: 10px;
+    padding-left: 16px;
+    padding-right: 16px;
+    accessible-role: text;
+    accessible-label: root.value + " " + root.label;
+    Icon { text: root.icon; font-size: 20px; width: 24px; }
+    VerticalLayout {
+        alignment: center;
+        Text { text: root.value; font-size: 17px; font-weight: 600; color: Theme.text; accessible-role: none; }
+        Text { text: root.label; font-size: Theme.small; color: Theme.text-dim; accessible-role: none; }
+    }
+}

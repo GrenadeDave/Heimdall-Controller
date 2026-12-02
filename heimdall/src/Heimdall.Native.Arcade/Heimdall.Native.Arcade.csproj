@@ -1,0 +1,63 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- L8 A1: the arcade wallet on a node (heimdall/docs/ARCADE-DESIGN.md section 2).
+       An SDK plugin: load it in the SAME -plugin list as Heimdall.Native.Commands,
+       beside Heimdall.Sdk.dll. Lab-only code (ArcadeLab.cs: a test identity and
+       orders without a client, for the live crash proofs) is compiled only with
+       -p:HeimdallLab=true; a release build has none of it. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Arcade</AssemblyName>
+    <RootNamespace>Heimdall.Native.Arcade</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+    <DefineConstants Condition="'$(HeimdallLab)' == 'true'">$(DefineConstants);HEIMDALL_LAB</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Heimdall.Sdk\Heimdall.Sdk.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- L1's bridge channel (node credential and client), compiled from source as Commands and Backup do. -->
+    <Compile Include="..\Heimdall.Native.Destination\StagingFiles.cs" Link="Bridge\StagingFiles.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\ActivationGrant.cs" Link="Bridge\ActivationGrant.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\TransferWire.cs" Link="Bridge\TransferWire.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeCredential.cs" Link="Bridge\BridgeCredential.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeClient.cs" Link="Bridge\BridgeClient.cs" />
+    <!-- L1's save rule and build pin (Sandbox.Game.dll SHA-256). -->
+    <Compile Include="..\Heimdall.Native.Shared\Engine\SaveEvidence.cs" Link="Shared\SaveEvidence.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(EngineRoot)\VRage.Math.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

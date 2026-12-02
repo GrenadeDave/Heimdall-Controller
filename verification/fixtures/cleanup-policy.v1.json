@@ -1,0 +1,22 @@
+{
+  "id": "policy-fixture-grids",
+  "revision": 7,
+  "name": "Fixture scrap grids",
+  "job": "grid-groups",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "any",
+    "power": "unpowered",
+    "minBlocks": 20,
+    "maxBlocks": 200,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": 100.0,
+    "itemSubtypes": null,
+    "protectZones": true
+  }
+}

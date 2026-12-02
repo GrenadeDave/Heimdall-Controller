@@ -1,0 +1,41 @@
+[package]
+name = "heimdall-host"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+base64 = "0.22"
+hmac = "0.12"
+httpdate = "1"
+quick-xml = { version = "0.38", features = ["serialize"] }
+reqwest = { version = "0.13", default-features = false, features = ["blocking"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+socket2 = "0.6"
+toml = "0.9"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_JobObjects",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+# Test fixture that stands in for SpaceEngineersDedicated.exe: engine log,
+# HMAC Remote API, save, stop and chat. Copied into a fake install by tests.
+[[bin]]
+name = "heimdall-fake-dedicated"
+path = "src/fake_dedicated.rs"
+test = false
+doc = false

@@ -1,0 +1,505 @@
+﻿// Maintenance (L3-06): Backups, Cleanup, Transfers & holds, Admin and
+// Server updates. Every list uses one row shape with per-row actions; risky
+// actions confirm in the page. Every section has loading, empty, error and
+// "not available yet" states.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip, HField, ChoiceRow, Segmented } from "controls.slint";
+import { MRow, MInfo, MState, StateLine, RowCard, RowList, Heading, InfoList, Section } from "rows.slint";
+import { HArea } from "settings.slint";
+export { MRow, MInfo, MState }
+
+// L3-18: one command in the custom-rank editor. choice is Base, Allow or Never.
+export struct RankCmd {
+    name: string,
+    detail: string,
+    choice: string,
+}
+
+export global MaintData {
+    in-out property <int> section;
+    // Backups
+    in-out property <string> find-by: "All";
+    in-out property <string> find-key;
+    in property <MState> archives-state;
+    in property <[MRow]> archives;
+    in property <[MInfo]> archive-info;
+    in property <string> archive-title;
+    in-out property <string> restore-node;
+    in property <[string]> nodes;
+    in-out property <string> placement: "original";
+    in property <MState> jobs-state;
+    in property <[MRow]> jobs;
+    // Cleanup
+    in property <MState> preview-state;
+    in property <[MInfo]> preview-info;
+    in property <[MRow]> preview-rows;
+    in property <string> policy-file;
+    in-out property <string> cleanup-node;
+    in-out property <string> max-removals: "10";
+    // L3-17: the loaded policy's keep lists (L2-26 exemptions).
+    in property <bool> policy-loaded;
+    in-out property <string> exempt-factions;
+    in-out property <string> exempt-names;
+    in property <string> exempt-factions-error;
+    in property <string> exempt-names-error;
+    in property <string> exempt-summary;
+    // Holds
+    in-out property <string> hold-filter: "Open";
+    in property <MState> holds-state;
+    in property <[MRow]> holds;
+    in-out property <string> hold-note;
+    // Admin
+    in property <MState> ranks-state;
+    in property <[MRow]> ranks;
+    in property <[MRow]> assignments;
+    in property <[string]> rank-names;
+    in-out property <string> assign-subject;
+    in-out property <string> assign-rank;
+    // L3-18: the custom-rank editor.
+    in-out property <string> rank-edit-name;
+    in-out property <string> rank-edit-base: "moderator";
+    in property <string> rank-edit-title: "New custom rank";
+    in property <string> rank-edit-note;
+    in property <string> rank-edit-summary;
+    in property <string> rank-edit-error;
+    in property <[RankCmd]> rank-cmds;
+    in property <string> rank-cmds-note;
+    callback rank-base-changed();
+    callback rank-cmd-set(string, string);
+    callback save-rank();
+    callback new-rank();
+    in property <MState> bans-state;
+    in property <[MRow]> bans;
+    in-out property <string> ban-subject;
+    in-out property <string> ban-reason;
+    in property <MState> plugins-state;
+    in property <[MRow]> plugins;
+    // The command whose level is being changed ("" = none), and the choice.
+    in property <string> plugin-selected;
+    in property <string> plugin-selected-label;
+    in-out property <string> plugin-level;
+    callback apply-plugin-level();
+    in property <MState> audit-state;
+    in property <[MRow]> audit;
+    // Updates
+    in property <MState> updates-state;
+    in property <[MInfo]> channel-info;
+    in property <[MRow]> installs;
+    in property <[MRow]> roll-rows;
+    in property <bool> can-rollback;
+    // Shared
+    in property <string> confirm-text;
+    in property <string> confirm-label;
+    callback load(int);
+    callback search();
+    callback row-action(string, string, string);
+    callback choose-policy();
+    callback cleanup(bool);
+    callback exemptions-edited();
+    callback save-policy();
+    callback assign();
+    callback ban();
+    callback rollback();
+    callback confirm();
+    callback cancel();
+}
+
+component ArchiveSearch inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if MaintData.archive-title != "": Section {
+        Heading { text: MaintData.archive-title; note: "Inspect and restore"; show-refresh: false; }
+        InfoList { rows: MaintData.archive-info; narrow: root.narrow; }
+        ChoiceRow { label: "Restore on server"; options: MaintData.nodes; value <=> MaintData.restore-node; }
+        ChoiceRow { label: "Placement"; options: ["original", "forced"]; value <=> MaintData.placement; }
+        HorizontalLayout {
+            alignment: start;
+            HButton { icon: Glyph.undo; label: "Restore…"; primary: true; accessible-name: "Restore this archive"; clicked => { MaintData.row-action("archive", "", "Restore"); } }
+        }
+    }
+    Section {
+        Heading { narrow: root.narrow; text: "Backups"; note: root.narrow ? "" : "Grid archives in the Controller's vault"; show-refresh: false; }
+        ChoiceRow {
+            label: "Find by";
+            options: root.narrow ? ["All", "Owner", "Subject", "Schedule", "Run"] : ["All", "Owner", "Subject", "Schedule", "Run"];
+            value <=> MaintData.find-by;
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            HField {
+                label: MaintData.find-by == "Owner" ? "Owner (steam:… or id:…)" : MaintData.find-by == "Subject" ? "Subject (group-…)" : MaintData.find-by == "Schedule" ? "Schedule ID" : MaintData.find-by == "Run" ? "Cleanup job ID (job-…)" : "Search (not needed for All)";
+                text <=> MaintData.find-key;
+                horizontal-stretch: 1;
+            }
+            VerticalLayout {
+                alignment: end;
+                HButton { icon: Glyph.search; label: "Search"; primary: true; accessible-name: "Search backups"; clicked => { MaintData.search(); } }
+            }
+        }
+        StateLine { state: MaintData.archives-state; empty: MaintData.archives.length == 0; empty-text: "No archives match."; }
+        RowList { rows: MaintData.archives; list: "archives"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+    }
+}
+
+component JobsPanel inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { text: "Recent jobs"; note: "Newest first"; refresh => { MaintData.load(10); } }
+        StateLine { state: MaintData.jobs-state; empty: MaintData.jobs.length == 0; empty-text: "No jobs yet."; }
+        RowList { rows: MaintData.jobs; list: "jobs"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+    }
+}
+
+// Wide: archives on the left and Recent jobs beside them, so a job you just
+// queued is in view. Narrow: one column.
+component BackupsSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if root.narrow: ArchiveSearch { narrow: true; }
+    if root.narrow: JobsPanel { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        ArchiveSearch { horizontal-stretch: 3; }
+        VerticalLayout {
+            horizontal-stretch: 2;
+            alignment: start;
+            JobsPanel { }
+        }
+    }
+}
+
+// L3-17: the policy's exemptions. They go with the runs started here; the
+// preview above reads the Controller's own policy file.
+component KeepLists inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 6px;
+    Text { text: "NPC grids to keep"; font-size: 13px; font-weight: 600; color: Theme.text; }
+    Text {
+        text: "Cleanup never removes an NPC-owned grid whose owner is in a listed NPC faction or whose name matches a line below. These lists count only on NPC-owned grids: naming a player's ship, or a player faction using one of these tags, never protects it. When a kept NPC grid is docked to others, only the NPC grid is kept.";
+        font-size: 12px; color: Theme.text-dim; wrap: word-wrap;
+    }
+    Text {
+        text: "The lists go with the dry run and apply you start here; the preview above uses the Controller's own policy file.";
+        font-size: 12px; color: Theme.text-faint; wrap: word-wrap;
+    }
+    HField { label: "NPC faction tags (commas or spaces)"; hint: "SPRT, MINE"; text <=> MaintData.exempt-factions; edited => { MaintData.exemptions-edited(); } }
+    if MaintData.exempt-factions-error != "": Text {
+        text: MaintData.exempt-factions-error; font-size: 12px; color: Theme.bad; wrap: word-wrap;
+        accessible-label: "Faction list problem: " + MaintData.exempt-factions-error;
+    }
+    HArea {
+        label: "NPC grid names to keep, one per line";
+        hint: "Trade Hub*\n*[keep]*\nEvent Arena";
+        box-height: root.narrow ? 76px : 90px;
+        text <=> MaintData.exempt-names;
+        edited => { MaintData.exemptions-edited(); }
+    }
+    if MaintData.exempt-names-error != "": Text {
+        text: MaintData.exempt-names-error; font-size: 12px; color: Theme.bad; wrap: word-wrap;
+        accessible-label: "Name list problem: " + MaintData.exempt-names-error;
+    }
+    Text { text: "* means anything and ? one character. Capital letters don't matter; a pattern must match the whole name."; font-size: 12px; color: Theme.text-faint; wrap: word-wrap; }
+    HorizontalLayout {
+        spacing: 8px;
+        Text {
+            horizontal-stretch: 1; text: MaintData.exempt-summary; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; vertical-alignment: center;
+            accessible-label: "Keep lists: " + MaintData.exempt-summary;
+        }
+        HButton { icon: Glyph.save; label: "Save as…"; accessible-name: "Save cleanup policy as"; clicked => { MaintData.save-policy(); } }
+    }
+}
+
+component CleanupSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Cleanup preview"; note: root.narrow ? "" : "Read-only: what the Controller's policy would match now"; refresh => { MaintData.load(11); } }
+        StateLine { state: MaintData.preview-state; empty: MaintData.preview-rows.length == 0; empty-text: "Nothing matched."; }
+        InfoList { rows: MaintData.preview-info; narrow: root.narrow; }
+        RowList { rows: MaintData.preview-rows; list: "preview"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+    }
+    Section {
+        Heading { narrow: root.narrow; text: "Run a cleanup"; note: root.narrow ? "" : "A dry run changes nothing. Apply archives each grid before removing it."; show-refresh: false; }
+        ChoiceRow { label: "Server"; options: MaintData.nodes; value <=> MaintData.cleanup-node; }
+        HorizontalLayout {
+            spacing: 8px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 4px;
+                Text { text: "Policy file"; font-size: 12px; color: Theme.text-dim; }
+                Text { text: MaintData.policy-file == "" ? "None chosen" : MaintData.policy-file; font-size: 13px; color: Theme.text; wrap: word-wrap; }
+            }
+            HButton { icon: Glyph.open; label: "Choose…"; accessible-name: "Choose cleanup policy file"; clicked => { MaintData.choose-policy(); } }
+        }
+        if MaintData.policy-loaded: KeepLists { narrow: root.narrow; }
+        HField { label: "Most removals (1–50)"; numeric: true; text <=> MaintData.max-removals; }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            HButton { icon: Glyph.search; label: "Dry run"; accessible-name: "Cleanup dry run"; clicked => { MaintData.cleanup(false); } }
+            HButton { icon: Glyph.remove; label: "Apply…"; primary: true; accessible-name: "Apply cleanup"; clicked => { MaintData.cleanup(true); } }
+        }
+        Text { text: "Results appear under Backups → Recent jobs. Each removed grid links to its archive."; font-size: 12px; color: Theme.text-faint; wrap: word-wrap; }
+    }
+}
+
+component HoldsSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Transfers & holds"; note: root.narrow ? "" : "Transfer attempts a server held for your review"; refresh => { MaintData.load(12); } }
+        ChoiceRow { label: "Show"; options: ["Open", "Resolved", "All"]; value <=> MaintData.hold-filter; changed => { MaintData.load(12); } }
+        HField { label: "Note for the audit log (optional)"; text <=> MaintData.hold-note; }
+        StateLine { state: MaintData.holds-state; empty: MaintData.holds.length == 0; empty-text: MaintData.hold-filter == "Open" ? "No transfers are waiting for review." : "No holds."; }
+        RowList { rows: MaintData.holds; list: "holds"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+        Text { text: "Release continues the transfer. Retry re-runs the failed step once. Abandon (only before the grant) keeps the grid on its source server."; font-size: 12px; color: Theme.text-faint; wrap: word-wrap; }
+    }
+}
+
+// L3-18: Base / Allow / Never for one command, compact enough for 360 px.
+component CmdChoice inherits HorizontalLayout {
+    in property <RankCmd> item;
+    in property <bool> narrow;
+    callback set(string);
+    spacing: 8px;
+    height: 40px;
+    accessible-role: none;
+    VerticalLayout {
+        horizontal-stretch: 1;
+        alignment: center;
+        Text { text: root.item.name; font-size: 13px; color: Theme.text; overflow: elide; accessible-role: none; }
+        Text { text: root.item.detail; font-size: 11px; color: Theme.text-dim; overflow: elide; accessible-role: none; }
+    }
+    HorizontalLayout {
+        spacing: 4px;
+        accessible-role: tab-list;
+        accessible-label: root.item.name;
+        for option in ["Base", "Allow", "Never"]: Rectangle {
+            width: root.narrow ? 54px : 64px;
+            border-radius: 8px;
+            background: option == root.item.choice ? (option == "Never" ? #ff6b6b2e : #39d0f02e) : Theme.control;
+            border-width: 1px;
+            border-color: option == root.item.choice ? (option == "Never" ? Theme.bad : Theme.cyan) : Theme.control-border;
+            accessible-role: tab;
+            accessible-label: root.item.name + ": " + option;
+            accessible-item-selected: option == root.item.choice;
+            accessible-action-default => { root.set(option); }
+            TouchArea { mouse-cursor: pointer; clicked => { root.set(option); } }
+            Text {
+                text: option; font-size: 12px; horizontal-alignment: center; vertical-alignment: center;
+                color: option == root.item.choice ? Theme.text : Theme.text-dim;
+            }
+        }
+    }
+}
+
+component RankEditor inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 10px;
+    Text { text: MaintData.rank-edit-title; font-size: 13px; font-weight: 600; color: Theme.text; }
+    Text {
+        text: "A custom rank starts from player, moderator or admin. Then allow commands its base can't run, or never allow ones it can. Owner can't be a base: give the owner rank above.";
+        font-size: 12px; color: Theme.text-dim; wrap: word-wrap;
+    }
+    HField { label: "Rank name"; hint: "event-staff"; text <=> MaintData.rank-edit-name; }
+    ChoiceRow { label: "Based on"; options: ["player", "moderator", "admin"]; value <=> MaintData.rank-edit-base; changed => { MaintData.rank-base-changed(); } }
+    if MaintData.rank-edit-note != "": Text {
+        text: MaintData.rank-edit-note; font-size: 12px; wrap: word-wrap; color: Theme.text-dim;
+    }
+    Text { text: "Commands"; font-size: 12px; color: Theme.text-dim; }
+    if MaintData.rank-cmds-note != "": Text { text: MaintData.rank-cmds-note; font-size: 12px; color: Theme.text-faint; wrap: word-wrap; }
+    for c in MaintData.rank-cmds: CmdChoice { item: c; narrow: root.narrow; set(choice) => { MaintData.rank-cmd-set(c.name, choice); } }
+    if MaintData.rank-edit-summary != "": Text { text: MaintData.rank-edit-summary; font-size: 12px; color: Theme.text; wrap: word-wrap; }
+    if MaintData.rank-edit-error != "": Text {
+        text: MaintData.rank-edit-error; font-size: 12px; color: Theme.bad; wrap: word-wrap;
+        accessible-label: "Rank problem: " + MaintData.rank-edit-error;
+    }
+    HorizontalLayout {
+        spacing: 8px;
+        alignment: start;
+        HButton { icon: Glyph.check; label: "Save rank"; primary: true; clicked => { MaintData.save-rank(); } }
+        HButton { icon: Glyph.close; label: "New rank"; accessible-name: "Start a new custom rank"; clicked => { MaintData.new-rank(); } }
+    }
+}
+
+component RanksPanel inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Ranks"; note: root.narrow ? "" : "Who may run which commands"; refresh => { MaintData.load(13); } }
+        StateLine { state: MaintData.ranks-state; empty: MaintData.ranks.length == 0; empty-text: "No ranks."; }
+        RowList { rows: MaintData.ranks; list: "ranks"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+        Text { text: "Assignments"; font-size: 13px; font-weight: 600; color: Theme.text; }
+        if MaintData.ranks-state.phase == 2 && MaintData.assignments.length == 0: Text { text: "Nobody has a rank yet; everyone is a player."; font-size: 12px; color: Theme.text-dim; }
+        RowList { rows: MaintData.assignments; list: "assignments"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+        HField { label: "Steam ID or console"; text <=> MaintData.assign-subject; }
+        ChoiceRow { label: "Rank"; options: MaintData.rank-names; value <=> MaintData.assign-rank; }
+        HorizontalLayout { alignment: start; HButton { icon: Glyph.people; label: "Assign rank…"; primary: true; accessible-name: "Assign rank"; clicked => { MaintData.assign(); } } }
+    }
+    Section {
+        RankEditor { narrow: root.narrow; }
+    }
+}
+
+component BansPanel inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Bans"; note: root.narrow ? "" : "Kicked on every join"; refresh => { MaintData.load(14); } }
+        StateLine { state: MaintData.bans-state; empty: MaintData.bans.length == 0; empty-text: "Nobody is banned."; }
+        RowList { rows: MaintData.bans; list: "bans"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+        HField { label: "Steam ID"; text <=> MaintData.ban-subject; }
+        HField { label: "Reason"; text <=> MaintData.ban-reason; }
+        HorizontalLayout { alignment: start; HButton { icon: Glyph.shield; label: "Ban…"; primary: true; clicked => { MaintData.ban(); } } }
+    }
+}
+
+component PluginsPanel inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Plugin commands"; note: root.narrow ? "" : "Chat commands that plugins add (!plugin command)"; refresh => { MaintData.load(17); } }
+        StateLine { state: MaintData.plugins-state; empty: MaintData.plugins.length == 0; empty-text: "No plugin has registered a command. Plugins built on Heimdall.Sdk register theirs when their server starts."; }
+        if MaintData.plugin-selected != "": Rectangle {
+            border-radius: 10px;
+            background: #39d0f014;
+            border-width: 1px;
+            border-color: Theme.cyan;
+            height: level-box.preferred-height;
+            level-box := VerticalLayout {
+                padding: 12px;
+                spacing: 8px;
+                Text { text: "Who may run " + MaintData.plugin-selected-label + "?"; font-size: 13px; color: Theme.text; wrap: word-wrap; }
+                ChoiceRow { label: "Lowest rank"; options: ["player", "moderator", "admin", "owner"]; value <=> MaintData.plugin-level; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: start;
+                    HButton { icon: Glyph.check; label: "Apply level"; primary: true; clicked => { MaintData.apply-plugin-level(); } }
+                    HButton { icon: Glyph.close; label: "Cancel"; accessible-name: "Cancel level change"; clicked => { MaintData.row-action("plugins", "", "Close"); } }
+                }
+            }
+        }
+        RowList { rows: MaintData.plugins; list: "plugins"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+        Text { text: "Levels and switches apply to every server that registers the command. Choosing the plugin's own level removes your override."; font-size: 12px; color: Theme.text-faint; wrap: word-wrap; }
+    }
+}
+
+component AuditPanel inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Audit log"; note: root.narrow ? "" : "Every command decision and operator change, newest first"; refresh => { MaintData.load(15); } }
+        StateLine { state: MaintData.audit-state; empty: MaintData.audit.length == 0; empty-text: "The audit log is empty."; }
+        RowList { rows: MaintData.audit; list: "audit"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+    }
+}
+
+// Wide: ranks beside bans, the audit log under both. Narrow: one column.
+component AdminSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if root.narrow: RanksPanel { narrow: true; }
+    if root.narrow: BansPanel { narrow: true; }
+    if root.narrow: PluginsPanel { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { horizontal-stretch: 1; alignment: start; RanksPanel { } }
+        VerticalLayout { horizontal-stretch: 1; alignment: start; spacing: 14px; BansPanel { } PluginsPanel { } }
+    }
+    AuditPanel { narrow: root.narrow; }
+}
+
+component UpdatesSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Server updates"; note: root.narrow ? "" : "Game builds on the install channel"; refresh => { MaintData.load(16); } }
+        StateLine { state: MaintData.updates-state; empty: false; empty-text: ""; }
+        InfoList { rows: MaintData.channel-info; narrow: root.narrow; }
+        if MaintData.updates-state.phase == 2: HorizontalLayout {
+            alignment: start;
+            HButton { icon: Glyph.undo; label: "Roll back…"; accessible-name: "Roll back to the previous build"; enabled: MaintData.can-rollback; clicked => { MaintData.rollback(); } }
+        }
+    }
+    if MaintData.updates-state.phase == 2: Section {
+        Heading { narrow: root.narrow; text: "Installs"; note: root.narrow ? "" : "Promote needs a seal and a passed canary"; show-refresh: false; }
+        if MaintData.installs.length == 0: Text { text: "No installs found."; font-size: 12px; color: Theme.text-dim; }
+        RowList { rows: MaintData.installs; list: "installs"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+    }
+    if MaintData.updates-state.phase == 2 && MaintData.roll-rows.length > 0: Section {
+        Heading { text: "Rolling update"; note: ""; show-refresh: false; }
+        RowList { rows: MaintData.roll-rows; list: "roll"; narrow: root.narrow; action(l, k, a) => { MaintData.row-action(l, k, a); } }
+    }
+}
+
+export component MaintenancePage inherits Rectangle {
+    in property <bool> narrow;
+    VerticalLayout {
+        padding: root.narrow ? 8px : 16px;
+        padding-bottom: 0px;
+        spacing: 10px;
+        Segmented {
+            height: 40px;
+            labels: root.narrow ? ["Backups", "Cleanup", "Holds", "Admin", "Updates"] : ["Backups", "Cleanup", "Transfers & holds", "Admin", "Server updates"];
+            current <=> MaintData.section;
+            changed current => { MaintData.load(self.current); }
+        }
+        Flickable {
+            VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 16px;
+                alignment: start;
+                if MaintData.section == 0: BackupsSection { narrow: root.narrow; }
+                if MaintData.section == 1: CleanupSection { narrow: root.narrow; }
+                if MaintData.section == 2: HoldsSection { narrow: root.narrow; }
+                if MaintData.section == 3: AdminSection { narrow: root.narrow; }
+                if MaintData.section == 4: UpdatesSection { narrow: root.narrow; }
+            }
+        }
+    }
+    if MaintData.confirm-text != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        FocusScope {
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    MaintData.cancel();
+                    return accept;
+                }
+                return reject;
+            }
+            Panel {
+                x: (root.width - self.width) / 2;
+                y: (root.height - self.height) / 2;
+                width: min(root.width - 24px, 480px);
+                height: confirm.preferred-height;
+                background: Theme.panel-solid;
+                accessible-role: groupbox;
+                accessible-label: "Confirm";
+                confirm := VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: Glyph.warning; color: Theme.amber; width: 22px; }
+                        Text { text: MaintData.confirm-text; font-size: 14px; color: Theme.text; wrap: word-wrap; }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        cancel-button := HButton { max-width: self.min-width; icon: Glyph.close; label: "Cancel"; clicked => { MaintData.cancel(); } }
+                        HButton {
+                            max-width: self.min-width; primary: true; icon: Glyph.chevron;
+                            label: MaintData.confirm-label;
+                            accessible-name: "Confirm: " + MaintData.confirm-label;
+                            clicked => { MaintData.confirm(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

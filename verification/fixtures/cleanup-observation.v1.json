@@ -1,0 +1,170 @@
+{
+  "contract": "heimdall.cleanup.observation",
+  "schemaVersion": 1,
+  "source": {
+    "nodeId": "node-a",
+    "sessionId": "session-17",
+    "worldPath": "C:\\lab\\fixture-world\\Saves\\CleanupFixture",
+    "worldId": "00000000-0000-0000-0000-000000000017",
+    "engine": "VRage 1.0.0.0",
+    "plugin": "0.1.0",
+    "threadId": 1,
+    "threadName": "Main thread",
+    "elapsedPlayTimeMs": 240000,
+    "simulationFrame": 240
+  },
+  "clusterId": "00000000000000000000000000000001",
+  "freshForMs": 120000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "clusterId": "00000000000000000000000000000001",
+    "capturedAtUnixMs": 1760000000000,
+    "signals": [
+      {
+        "id": "ownership",
+        "source": "engine.BigOwners",
+        "observedAtUnixMs": 1760000000000,
+        "staleAfterMs": 60000
+      },
+      {
+        "id": "power",
+        "source": "engine.ResourceDistributor.ResourceState",
+        "observedAtUnixMs": 1760000000000,
+        "staleAfterMs": 60000
+      },
+      {
+        "id": "presence",
+        "source": "engine.Players.GetPlayers",
+        "observedAtUnixMs": 1760000000000,
+        "staleAfterMs": 60000
+      },
+      {
+        "id": "authority",
+        "source": "engine.IMyCubeGrid.IsBlockTrasferInProgress",
+        "observedAtUnixMs": 1760000000000,
+        "staleAfterMs": 60000
+      }
+    ],
+    "zones": [],
+    "gridGroups": [
+      {
+        "id": "group-connected",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "grid-1",
+            "position": [-2000.0, 0.0, 0.0],
+            "owner": {"kind": "npc", "id": "9001", "source": "engine.BigOwners"},
+            "powered": false,
+            "blocks": 25,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          },
+          {
+            "gridId": "grid-2",
+            "position": [-1950.0, 0.0, 0.0],
+            "owner": {"kind": "npc", "id": "9001", "source": "engine.BigOwners"},
+            "powered": false,
+            "blocks": 25,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": true,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-scrap",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "grid-3",
+            "position": [1000.0, 0.0, 0.0],
+            "owner": {"kind": "npc", "id": "9001", "source": "engine.BigOwners"},
+            "powered": false,
+            "blocks": 30,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-powered",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "grid-4",
+            "position": [3000.0, 0.0, 0.0],
+            "owner": {"kind": "player", "id": "76561198000000001", "source": "engine.BigOwners"},
+            "powered": true,
+            "blocks": 40,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      }
+    ],
+    "floatingItems": [
+      {
+        "id": "item-1",
+        "subtype": "Stone",
+        "position": [1500.0, 0.0, 0.0],
+        "owner": {"kind": "unowned", "id": null, "source": "engine"},
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      }
+    ],
+    "players": [
+      {"id": "player-1", "position": [5000.0, 0.0, 0.0]}
+    ],
+    "archives": []
+  },
+  "providers": [
+    {
+      "id": "scrapyard-scrap-beacon",
+      "state": "unavailable",
+      "observedAtUnixMs": null,
+      "detail": "no verified Scrap Beacon adapter is present in this build"
+    }
+  ],
+  "cost": {
+    "gridsRead": 4,
+    "blocksRead": 120,
+    "floatingItemsRead": 1,
+    "playersRead": 1,
+    "zonesRead": 0,
+    "elapsedMs": 3,
+    "limits": {
+      "maxGrids": 128,
+      "maxBlocks": 20000,
+      "maxFloatingItems": 256,
+      "maxPlayers": 64
+    },
+    "truncated": false,
+    "engineReads": [
+      "MyAPIGateway.Entities.GetEntities",
+      "MyCubeGrid.BlocksCount",
+      "IMyCubeGrid.GetBlocks",
+      "IMyCubeGrid.BigOwners",
+      "IMyCubeGrid.ResourceDistributor.ResourceState",
+      "IMyCubeGrid.IsBlockTrasferInProgress",
+      "IMyShipController.Pilot",
+      "MyAPIGateway.Players.GetPlayers"
+    ]
+  },
+  "unverified": [
+    "activity: no native per-grid activity source; lastActivityUnixMs is null",
+    "build-age: no native build timestamp; builtAtUnixMs is null",
+    "faction-ownership: BigOwners is reported without faction resolution",
+    "in-transfer: IsBlockTrasferInProgress is an engine hint, not Controller authority",
+    "floating-item-age: MyFloatingObject.CreationTime units are not verified; droppedAtUnixMs is null",
+    "scrap-beacon: no verified Scrap Beacon provider; zones are empty",
+    "archives: vault receipts are not part of the read-only bridge"
+  ]
+}

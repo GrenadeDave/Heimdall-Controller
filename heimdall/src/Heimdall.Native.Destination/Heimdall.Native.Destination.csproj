@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Destination</AssemblyName>
+    <RootNamespace>Heimdall.Native.Destination</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+  </PropertyGroup>
+
+  <!-- L5-07 INFO: lab switches (HEIMDALL_LAB_*) exist only in a lab build:
+       dotnet build -c Release -p:HeimdallLab=true  (output in bin\Lab). -->
+  <PropertyGroup Condition="'$(HeimdallLab)' == 'true'">
+    <DefineConstants>$(DefineConstants);HEIMDALL_LAB</DefineConstants>
+    <OutputPath>bin\Lab\</OutputPath>
+    <IntermediateOutputPath>obj\Lab\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <!-- The versioned grid fingerprint (L2). Heimdall.Native.Shared.dll must land
+       beside this assembly in the staged plugin folder. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Heimdall.Native.Shared\Heimdall.Native.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- L1-11: the client mod's move message, one source for server and client. -->
+  <ItemGroup>
+    <Compile Include="..\..\client-mod\HeimdallClient\Data\Scripts\HeimdallClient\HeimdallMoveMessage.cs" Link="Lobby\HeimdallMoveMessage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Engine: never copied, the plugin runs inside the server. -->
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(EngineRoot)\VRage.Math.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders">
+      <HintPath>$(EngineRoot)\SpaceEngineers.ObjectBuilders.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.Game">
+      <HintPath>$(EngineRoot)\SpaceEngineers.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Envelope parsing (framework assembly, not shipped). -->
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+</Project>

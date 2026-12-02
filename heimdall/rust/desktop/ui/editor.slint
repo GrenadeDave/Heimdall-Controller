@@ -1,0 +1,496 @@
+// Universe editor: object list, X/Z map, properties form and measure tool.
+// All rules live in Rust (`app::editor` on `universe::Draft`).
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip, HField, ChoiceRow, HSelect, IconButton } from "controls.slint";
+import { MigrateData, MigrateOverlay } from "migrate.slint";
+
+export struct EdRow {
+    key: string,
+    name: string,
+    meta: string,
+    kind: string,
+    depth: int,
+}
+
+export struct EdShape {
+    key: string,
+    name: string,
+    body: bool,
+    boxed: bool,
+    x: float,
+    z: float,
+    rx: float,
+    rz: float,
+    has-preview: bool,
+    preview: image,
+}
+
+export global EditorData {
+    in property <bool> has-draft;
+    in property <bool> supported;
+    in property <bool> from-setup;
+    in property <string> title;
+    in property <string> status;
+    in property <bool> dirty;
+    in property <string> source;
+    in property <string> notice;
+    in property <int> notice-tone;
+    in property <[EdRow]> rows;
+    in property <[EdShape]> shapes;
+    in property <image> planet-art;
+    in property <float> center-x;
+    in property <float> center-z;
+    in property <float> half: 100;
+    in-out property <float> zoom: 1;
+    in-out property <length> pan-x;
+    in-out property <length> pan-y;
+    in property <string> selected-key;
+    in property <string> selected-kind;   // "body", "sector", "general", ""
+    in property <string> selected-label;
+    // Form (text exactly as typed)
+    in-out property <string> f-name;
+    in-out property <string> f-kind;
+    in-out property <string> f-definition;
+    in-out property <string> f-seed;
+    in-out property <string> f-x;
+    in-out property <string> f-y;
+    in-out property <string> f-z;
+    in-out property <string> f-radius;
+    in-out property <string> f-owner;
+    in-out property <string> f-parent;
+    in-out property <string> f-role;
+    in-out property <string> f-size-x;
+    in-out property <string> f-size-y;
+    in-out property <string> f-size-z;
+    in-out property <string> f-texture;
+    in property <[string]> fields;        // which inputs to show
+    in property <[string]> kind-options;
+    in property <[string]> parent-options;
+    in property <bool> form-dirty;
+    // Measure
+    in property <[string]> body-ids;
+    in-out property <string> measure-a;
+    in-out property <string> measure-b;
+    in property <string> measure-text;
+    // Remove confirmation
+    in property <string> confirm-text;
+    in property <string> confirm-label;
+    in-out property <int> view;           // compact: 0 map, 1 objects, 2 properties
+    callback select(string);
+    callback add(int);                    // 0 planet, 1 moon, 2 sector, 3 general
+    callback remove-ask();
+    callback remove-confirm();
+    callback remove-cancel();
+    callback apply();
+    callback revert();
+    callback form-edited();
+    callback new-draft();
+    callback open-draft();
+    // L6: read a copied Space Engineers save and propose a sector plan.
+    callback import-world();
+    callback save();
+    callback save-as();
+    callback back-to-setup();
+    callback measure-changed();
+    callback fit();
+}
+
+component ObjectRow inherits Rectangle {
+    in property <EdRow> item;
+    in property <bool> selected;
+    callback step(int);
+    height: 48px;
+    border-radius: 8px;
+    background: root.selected ? Theme.cyan-soft : ta.has-hover ? Theme.hover : transparent;
+    border-width: root.selected ? 1px : 0px;
+    border-color: Theme.cyan;
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-description: root.item.meta;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { EditorData.select(root.item.key); }
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) { EditorData.select(root.item.key); return accept; }
+            if (event.text == Key.Delete) { EditorData.select(root.item.key); EditorData.remove-ask(); return accept; }
+            if (event.text == Key.DownArrow) { root.step(1); return accept; }
+            if (event.text == Key.UpArrow) { root.step(-1); return accept; }
+            return reject;
+        }
+    }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { EditorData.select(root.item.key); } }
+    HorizontalLayout {
+        padding-left: 10px + root.item.depth * 12px;
+        padding-right: 10px;
+        spacing: 10px;
+        Rectangle {
+            width: 12px;
+            Rectangle {
+                width: 10px;
+                height: 10px;
+                border-radius: root.item.kind == "box" ? 2px : 5px;
+                background: root.item.kind == "planet" || root.item.kind == "moon" ? #3d84a3 : transparent;
+                border-width: 1.5px;
+                border-color: root.selected ? Theme.cyan : Theme.neutral;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            Text { text: root.item.name; font-size: 14px; font-weight: root.selected ? 600 : 400; color: Theme.text; overflow: elide; accessible-role: none; }
+            Text { text: root.item.meta; font-size: 11px; color: Theme.text-dim; overflow: elide; accessible-role: none; }
+        }
+    }
+    Rectangle { border-radius: 8px; border-width: fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+}
+
+component ObjectList inherits Panel {
+    in property <bool> narrow;
+    accessible-role: groupbox;
+    accessible-label: "Objects";
+    VerticalLayout {
+        padding: 12px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            height: 28px;
+            Text { text: "Objects"; font-size: 16px; font-weight: 600; color: Theme.text; vertical-alignment: center; }
+            Text { text: EditorData.rows.length; font-size: 13px; color: Theme.cyan; vertical-alignment: center; horizontal-alignment: right; }
+        }
+        HorizontalLayout {
+            spacing: 4px;
+            HButton { icon-only: true; height: 48px; icon: Glyph.add; label: "Planet"; accessible-name: "Add planet"; enabled: EditorData.supported; clicked => { EditorData.add(0); } }
+            HButton { icon-only: true; height: 48px; icon: Glyph.add; label: "Moon"; accessible-name: "Add moon"; enabled: EditorData.supported; clicked => { EditorData.add(1); } }
+            HButton { icon-only: true; height: 48px; icon: Glyph.add; label: "Sector"; accessible-name: "Add sector"; enabled: EditorData.supported; clicked => { EditorData.add(2); } }
+            HButton { icon-only: true; height: 48px; icon: Glyph.add; label: "General"; accessible-name: "Add General Sector"; enabled: EditorData.supported; clicked => { EditorData.add(3); } }
+        }
+        Flickable {
+            accessible-role: list;
+            accessible-label: "Bodies and sectors";
+            VerticalLayout {
+                alignment: start;
+                spacing: 2px;
+                if EditorData.rows.length == 0: Text { text: "No objects. Add a planet or a sector."; font-size: 13px; color: Theme.text-dim; wrap: word-wrap; }
+                for r[i] in EditorData.rows: ObjectRow {
+                    item: r;
+                    selected: r.key == EditorData.selected-key;
+                    step(d) => {
+                        if (i + d >= 0 && i + d < EditorData.rows.length) { EditorData.select(EditorData.rows[i + d].key); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component EditorMap inherits Rectangle {
+    property <float> scale-px: min(self.width, self.height) / 1px / (2 * EditorData.half) * EditorData.zoom;
+    property <length> base-x;
+    property <length> base-y;
+    clip: true;
+    border-radius: 12px;
+    background: #050d17b3;
+    border-width: 1px;
+    border-color: Theme.panel-border;
+    accessible-role: groupbox;
+    accessible-label: "Universe map, X and Z plane. Drag to pan, scroll to zoom.";
+
+    // Pan and zoom on the background.
+    bg := TouchArea {
+        mouse-cursor: self.pressed ? MouseCursor.grabbing : MouseCursor.grab;
+        pointer-event(event) => {
+            if (event.kind == PointerEventKind.down) {
+                root.base-x = EditorData.pan-x;
+                root.base-y = EditorData.pan-y;
+            }
+        }
+        moved => {
+            EditorData.pan-x = root.base-x + (self.mouse-x - self.pressed-x);
+            EditorData.pan-y = root.base-y + (self.mouse-y - self.pressed-y);
+        }
+        scroll-event(event) => {
+            if (event.delta-y > 0) { EditorData.zoom = min(40, EditorData.zoom * 1.15); }
+            if (event.delta-y < 0) { EditorData.zoom = max(0.05, EditorData.zoom / 1.15); }
+            return accept;
+        }
+    }
+    // Grid cross at the origin
+    Rectangle {
+        x: root.width / 2 + (0 - EditorData.center-x) * root.scale-px * 1px + EditorData.pan-x;
+        y: 0;
+        width: 1px;
+        background: #ffffff10;
+    }
+    Rectangle {
+        x: 0;
+        y: root.height / 2 - (0 - EditorData.center-z) * root.scale-px * 1px + EditorData.pan-y;
+        height: 1px;
+        background: #ffffff10;
+    }
+
+    for s in EditorData.shapes: shape := Rectangle {
+        property <length> cx: root.width / 2 + (s.x - EditorData.center-x) * root.scale-px * 1px + EditorData.pan-x;
+        property <length> cy: root.height / 2 - (s.z - EditorData.center-z) * root.scale-px * 1px + EditorData.pan-y;
+        property <length> w: max(s.body ? 12px : 6px, 2 * s.rx * root.scale-px * 1px);
+        property <length> h: max(s.body ? 12px : 6px, 2 * s.rz * root.scale-px * 1px);
+        property <bool> sel: s.key == EditorData.selected-key;
+        x: self.cx - self.w / 2;
+        y: self.cy - self.h / 2;
+        width: self.w;
+        height: self.h;
+        border-radius: s.boxed ? 3px : self.w / 2;
+        border-width: s.body ? 0px : (self.sel ? 2px : 1px);
+        border-color: self.sel ? Theme.cyan : sta.has-hover ? #6fd5ee : #3d84a3;
+        background: s.body ? transparent : self.sel ? #39d0f01a : transparent;
+        drop-shadow-blur: self.sel ? 14px : 0px;
+        drop-shadow-color: #39d0f055;
+        accessible-role: button;
+        accessible-label: s.name;
+        accessible-item-selected: self.sel;
+        accessible-action-default => { EditorData.select(s.key); }
+        if s.body: Image {
+            width: parent.width;
+            height: parent.height;
+            source: s.has-preview ? s.preview : EditorData.planet-art;
+            accessible-role: none;
+        }
+        if s.body && shape.sel: Rectangle {
+            x: -4px;
+            y: -4px;
+            width: parent.width + 8px;
+            height: parent.height + 8px;
+            border-radius: self.width / 2;
+            border-width: 2px;
+            border-color: Theme.cyan;
+        }
+        sta := TouchArea {
+            mouse-cursor: pointer;
+            clicked => { EditorData.select(s.key); }
+        }
+        Text {
+            x: s.body ? parent.width + 6px : (parent.width - self.width) / 2;
+            y: s.body ? (parent.height - self.height) / 2 : (s.boxed ? -16px : 6px);
+            text: s.name;
+            font-size: s.body ? 13px : 11px;
+            font-weight: s.body ? 600 : 400;
+            color: shape.sel ? Theme.text : s.body ? Theme.text : #7f9cae;
+            accessible-role: none;
+        }
+    }
+
+    // Zoom controls
+    HorizontalLayout {
+        x: parent.width - self.preferred-width - 10px;
+        y: 10px;
+        spacing: 4px;
+        IconButton { icon: "\u{E738}"; label: "Zoom out"; clicked => { EditorData.zoom = max(0.05, EditorData.zoom / 1.25); } }
+        IconButton { icon: "\u{E710}"; label: "Zoom in"; clicked => { EditorData.zoom = min(40, EditorData.zoom * 1.25); } }
+        IconButton { icon: "\u{E9A6}"; label: "Fit to view"; clicked => { EditorData.fit(); } }
+    }
+    Text {
+        x: 12px;
+        y: parent.height - 24px;
+        text: "X / Z plane · drag to pan · scroll to zoom";
+        font-size: 11px;
+        color: Theme.text-faint;
+    }
+    if !EditorData.has-draft: Text {
+        text: "No universe yet. Choose New or Open below.";
+        font-size: 14px;
+        color: Theme.text-dim;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+
+component PropertiesPanel inherits Panel {
+    accessible-role: groupbox;
+    accessible-label: "Properties";
+    VerticalLayout {
+        padding: 14px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 8px;
+            height: 28px;
+            Text { text: EditorData.selected-label == "" ? "Properties" : EditorData.selected-label; font-size: 16px; font-weight: 600; color: Theme.text; vertical-alignment: center; overflow: elide; }
+            if EditorData.form-dirty: Chip { label: "Edited"; tone: 2; }
+        }
+        if EditorData.selected-key == "": Text {
+            text: "Select a body or sector in the list or on the map to edit it.";
+            font-size: 13px;
+            color: Theme.text-dim;
+            wrap: word-wrap;
+        }
+        if EditorData.selected-key != "": Flickable {
+            VerticalLayout {
+                spacing: 4px;
+                alignment: start;
+                for f in EditorData.fields: Rectangle {
+                    height: f == "y" || f == "z" || f == "size-y" || f == "size-z" ? 0px : 62px;
+                    visible: self.height > 0;
+                    if f == "name": HField { label: "Name"; text <=> EditorData.f-name; edited => { EditorData.form-edited(); } }
+                    if f == "kind": ChoiceRow { label: "Kind"; options: EditorData.kind-options; value <=> EditorData.f-kind; changed => { EditorData.form-edited(); } }
+                    if f == "definition": HField { label: "Planet generator (definition)"; hint: "SubtypeId of the planet generator, e.g. EarthLike"; text <=> EditorData.f-definition; edited => { EditorData.form-edited(); } }
+                    if f == "seed": HField { label: "Seed (whole number, optional)"; numeric: true; text <=> EditorData.f-seed; edited => { EditorData.form-edited(); } }
+                    if f == "x": HorizontalLayout {
+                        spacing: 6px;
+                        HField { label: "Centre X (km)"; numeric: true; text <=> EditorData.f-x; edited => { EditorData.form-edited(); } }
+                        HField { label: "Y (km)"; numeric: true; text <=> EditorData.f-y; edited => { EditorData.form-edited(); } }
+                        HField { label: "Z (km)"; numeric: true; text <=> EditorData.f-z; edited => { EditorData.form-edited(); } }
+                    }
+                    if f == "radius": HField { label: "Radius (km)"; numeric: true; text <=> EditorData.f-radius; edited => { EditorData.form-edited(); } }
+                    if f == "owner": HField { label: "Server node (owner)"; text <=> EditorData.f-owner; edited => { EditorData.form-edited(); } }
+                    if f == "parent": HSelect { label: "Inside sector (parent)"; options: EditorData.parent-options; value <=> EditorData.f-parent; changed => { EditorData.form-edited(); } }
+                    if f == "role": ChoiceRow { label: "Role"; options: ["space", "planet", "moon"]; value <=> EditorData.f-role; changed => { EditorData.form-edited(); } }
+                    if f == "size-x": HorizontalLayout {
+                        spacing: 6px;
+                        HField { label: "Size X (km)"; numeric: true; text <=> EditorData.f-size-x; edited => { EditorData.form-edited(); } }
+                        HField { label: "Y (km)"; numeric: true; text <=> EditorData.f-size-y; edited => { EditorData.form-edited(); } }
+                        HField { label: "Z (km)"; numeric: true; text <=> EditorData.f-size-z; edited => { EditorData.form-edited(); } }
+                    }
+                    if f == "texture": HField { label: "Texture name (optional)"; text <=> EditorData.f-texture; edited => { EditorData.form-edited(); } }
+                }
+            }
+        }
+        if EditorData.selected-key != "": HorizontalLayout {
+            spacing: 6px;
+            HButton { horizontal-stretch: 1; icon: Glyph.save; label: "Apply"; primary: EditorData.form-dirty; enabled: EditorData.supported; description: "Validate and apply these values to the draft"; clicked => { EditorData.apply(); } }
+            HButton { icon-only: true; width: 64px; icon: Glyph.back; label: "Revert"; enabled: EditorData.form-dirty; description: "Put the form back to the draft's values"; clicked => { EditorData.revert(); } }
+            HButton { icon-only: true; width: 64px; icon: Glyph.remove; label: "Remove"; accessible-name: "Remove " + EditorData.selected-label; enabled: EditorData.supported; clicked => { EditorData.remove-ask(); } }
+        }
+    }
+}
+
+component MeasurePanel inherits Panel {
+    accessible-role: groupbox;
+    accessible-label: "Measure between two bodies";
+    VerticalLayout {
+        padding: 12px;
+        spacing: 4px;
+        Text { text: "Measure"; font-size: 14px; font-weight: 600; color: Theme.text; }
+        if EditorData.body-ids.length < 2: Text { text: "Add a second body to measure the distance between them."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+        if EditorData.body-ids.length >= 2: HorizontalLayout {
+            spacing: 8px;
+            HSelect { label: "From"; options: EditorData.body-ids; value <=> EditorData.measure-a; changed => { EditorData.measure-changed(); } }
+            HSelect { label: "To"; options: EditorData.body-ids; value <=> EditorData.measure-b; changed => { EditorData.measure-changed(); } }
+        }
+        if EditorData.body-ids.length >= 2: Text {
+            text: EditorData.measure-text;
+            font-size: 13px;
+            color: Theme.text;
+            wrap: word-wrap;
+            accessible-role: text;
+            accessible-label: EditorData.measure-text;
+        }
+    }
+}
+
+component FileBar inherits HorizontalLayout {
+    in property <bool> narrow;
+    spacing: 8px;
+    min-height: 48px;
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        Text { text: EditorData.status; font-size: 13px; color: EditorData.dirty ? Theme.amber : Theme.text-dim; overflow: elide; accessible-role: text; accessible-label: EditorData.status; }
+        Text { text: EditorData.notice; font-size: 12px; color: EditorData.notice-tone == 3 ? Theme.bad : EditorData.notice-tone == 1 ? Theme.good : Theme.text-dim; overflow: elide; accessible-role: text; accessible-label: EditorData.notice; }
+    }
+    if EditorData.from-setup: HButton { max-width: self.min-width; icon: Glyph.back; label: root.narrow ? "Setup" : "Back to setup"; icon-only: root.narrow; clicked => { EditorData.back-to-setup(); } }
+    HButton { max-width: self.min-width; icon: Glyph.add; label: "New"; icon-only: root.narrow; description: "Start a new starter universe"; clicked => { EditorData.new-draft(); } }
+    HButton { max-width: self.min-width; icon: Glyph.open; label: root.narrow ? "Open" : "Open…"; icon-only: root.narrow; clicked => { EditorData.open-draft(); } }
+    // L6: Import stays reachable when narrow (icon-only). When the narrow bar
+    // shows "Cluster" instead, the cluster panel has its own Import button.
+    if !root.narrow || !(MigrateData.available || MigrateData.can-undo): HButton { max-width: self.min-width; icon: Glyph.open; label: root.narrow ? "Import" : "Import existing world…"; icon-only: root.narrow; accessible-name: "Import existing world…"; description: "Read a copied Space Engineers save folder and propose one sector per planet"; clicked => { EditorData.import-world(); } }
+    if MigrateData.available || MigrateData.can-undo: HButton { max-width: self.min-width; icon: Glyph.transfer; label: root.narrow ? "Cluster" : "Create cluster…"; icon-only: root.narrow; accessible-name: "Create cluster…"; description: "Split the imported world into your servers, with a preview first"; clicked => { MigrateData.open-panel(); } }
+    HButton { max-width: self.min-width; icon: Glyph.save; label: "Save"; icon-only: root.narrow; primary: EditorData.dirty; enabled: EditorData.has-draft; clicked => { EditorData.save(); } }
+    if !root.narrow: HButton { max-width: self.min-width; icon: Glyph.save; label: "Save as…"; enabled: EditorData.has-draft; clicked => { EditorData.save-as(); } }
+}
+
+export component EditorPage inherits Rectangle {
+    in property <bool> narrow;
+    accessible-role: groupbox;
+    accessible-label: "Universe editor";
+    VerticalLayout {
+        padding: root.narrow ? 10px : 20px;
+        padding-bottom: 10px;
+        spacing: 10px;
+        HorizontalLayout {
+            spacing: 10px;
+            height: root.narrow ? 32px : 40px;
+            Text { text: "Universe editor"; font-size: root.narrow ? 18px : 24px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 0; }
+            Text { text: EditorData.title; font-size: 13px; color: Theme.cyan; vertical-alignment: center; overflow: elide; }
+        }
+        if root.narrow: Rectangle {
+            height: 40px;
+            border-radius: 10px;
+            background: #0a1724e6;
+            border-width: 1px;
+            border-color: Theme.panel-border;
+            accessible-role: tab-list;
+            HorizontalLayout {
+                padding: 3px;
+                for label[i] in ["Map", "Objects", "Properties"]: Rectangle {
+                    border-radius: 8px;
+                    background: EditorData.view == i ? #39d0f02e : transparent;
+                    accessible-role: tab;
+                    accessible-label: label;
+                    accessible-item-selected: EditorData.view == i;
+                    accessible-action-default => { EditorData.view = i; }
+                    TouchArea { clicked => { EditorData.view = i; } }
+                    Text { text: label; font-size: 13px; color: EditorData.view == i ? Theme.text : Theme.text-dim; horizontal-alignment: center; vertical-alignment: center; }
+                }
+            }
+        }
+        if !root.narrow: HorizontalLayout {
+            spacing: 12px;
+            vertical-stretch: 1;
+            VerticalLayout {
+                width: 260px;
+                spacing: 10px;
+                ObjectList { vertical-stretch: 1; }
+                MeasurePanel { }
+            }
+            EditorMap { }
+            PropertiesPanel { width: 310px; }
+        }
+        if root.narrow && EditorData.view == 0: EditorMap { vertical-stretch: 1; }
+        if root.narrow && EditorData.view == 1: VerticalLayout {
+            vertical-stretch: 1;
+            spacing: 8px;
+            ObjectList { narrow: true; vertical-stretch: 1; }
+            MeasurePanel { }
+        }
+        if root.narrow && EditorData.view == 2: PropertiesPanel { vertical-stretch: 1; }
+        FileBar { narrow: root.narrow; }
+    }
+    // L6: the cluster panel for an imported world.
+    if MigrateData.open: MigrateOverlay { narrow: root.narrow; }
+    // In-page confirmation for Remove.
+    if EditorData.confirm-text != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        Panel {
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            width: min(root.width - 24px, 420px);
+            height: confirm.preferred-height;
+            background: Theme.panel-solid;
+            accessible-role: groupbox;
+            accessible-label: "Confirm remove";
+            confirm := VerticalLayout {
+                padding: 20px;
+                spacing: 12px;
+                Text { text: EditorData.confirm-text; font-size: 15px; color: Theme.text; wrap: word-wrap; }
+                Text { text: "Nothing is written to disk until you choose Save."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    HButton { max-width: self.min-width; icon: Glyph.close; label: "Cancel"; clicked => { EditorData.remove-cancel(); } }
+                    HButton { max-width: self.min-width; icon: Glyph.remove; label: EditorData.confirm-label; accessible-name: "Confirm: " + EditorData.confirm-label; primary: true; clicked => { EditorData.remove-confirm(); } }
+                }
+            }
+        }
+    }
+}

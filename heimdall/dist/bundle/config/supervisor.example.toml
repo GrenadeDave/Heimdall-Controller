@@ -1,0 +1,107 @@
+# Heimdall supervisor configuration.
+#
+# Start-Heimdall.ps1 copies this file to data\supervisor.toml on the first run
+# and fills in the {PLACEHOLDERS}. Paths are relative to data\. Edit
+# data\supervisor.toml (not this example) to change your setup, then run
+# Stop-Heimdall.ps1 and Start-Heimdall.ps1.
+
+schema = 1
+state_dir = "state/supervisor"     # status.json lives here (the desktop reads it)
+control_port = {CONTROL_PORT}      # local control port for `heimdall-host ctl`
+run_retention = 10                 # old run folders kept per server
+plugin_dir = '{PLUGIN_DIR}'        # the bundle's plugins\ folder
+plugin_manifest = '{MANIFEST}'     # Heimdall's DLLs must match the release's SHA-256s
+# update_config = "update.toml"    # game updates (Start-Heimdall turns this on; see OWNER-TESTS.md)
+# sun_world = '<world ID>'         # Start-Heimdall adds this: the Atlas sun (the world ID in sector-plan.json).
+#                                  # A server can override it with its own sun_world (an Atlas lobby).
+
+# Moving players between servers (off by default). Turn it on only after you
+# have published the Heimdall client mod (client-mod\PUBLISHING.md): every player
+# downloads it with the world. Then run Stop-Heimdall.ps1 and Start-Heimdall.ps1.
+# player_transfer = true
+# client_mod = 1234567890           # your client mod's Workshop ID
+# The address players type to join (a host name or IP, no port). A player who
+# joins the wrong server is sent home to <public_host>:<that server's game port>.
+# Unset: this PC's LAN address, which only works for players on your network.
+# Start-Heimdall.ps1 -PublicHost <address> writes this line for you.
+# public_host = "play.example.com"
+
+[timeouts]
+ready_seconds = 300                # a large world can take a few minutes to load
+save_seconds = 120
+stop_seconds = 120
+
+[restart]                          # what happens when a server crashes
+on_crash = true
+backoff_initial_seconds = 10       # wait 10 s, then 20 s, 40 s ... before restarting
+backoff_max_seconds = 300
+crash_window_seconds = 900
+crash_limit = 3                    # 3 crashes in 15 minutes: stop trying ("faulted")
+# A restart you start (Restart button) or a passed !vote restart is said in
+# chat first, then the world is saved. A crash restart can't be announced.
+announce_seconds = [30, 10]
+announce_message = "Server restart in {time}. The world will be saved first."
+act_on_votes = true                # false: a passed !vote restart only saves
+
+[watchdog]                         # a server that stops ticking (hangs)
+mode = "warn"                      # off | warn | restart
+tick_timeout_seconds = 60
+interval_seconds = 5
+
+[logs]                             # keeps data\logs from growing without limit
+dir = "logs"                       # Heimdall's logs; incident reports go to logs\incidents
+max_kb = 10240                     # a log over 10 MB is set aside as name.1.log ...
+keep = 3                           # ... and at most 3 old copies are kept (also each server's console output)
+
+[bridge]                           # each server boot gets its own Controller credential
+controller = "127.0.0.1:{CONTROLLER_PORT}"
+operator_token_file = "operator.token"
+
+[api]                              # the desktop console's control connection
+listen = "127.0.0.1:{API_PORT}"
+
+[cpu]                              # which CPU cores each server runs on (off: Windows decides)
+planner = "off"                    # "cpu-sets": each server gets its own cores; "affinity": hard pinning; "priority-only": priority by role only
+reserve_cores = 1                  # cores left for Windows and Heimdall itself
+# With the planner on, give each server a role (sets its priority):
+#   role = "home" or "sector" (above normal), "lobby" or "standalone" (normal, the default)
+#   priority = "normal"       # optional override: below-normal, normal or above-normal
+# See the plan for this PC with:  bin\heimdall-host.exe cpu data\supervisor.toml
+
+# Every Heimdall plugin, on every server:
+#   fence        keeps grids inside the sector the Controller assigns
+#   destination  receives grids transferred from another server
+#   backup       grid backups and the !backup player commands
+#   commands     the !chat command set (Essentials-style)
+#   registry     factions and player identities shared across your servers
+#   panel        the in-game player panel (!panel); needs commands, and the
+#                players' client mod (client-mod\PUBLISHING.md)
+# Remove a name to turn that plugin off for that server.
+#
+# Off unless you add it:
+#   arcade       arcade tokens (!arcade): a free daily gift, and tokens bought
+#                and cashed out with Space Credits on your home servers. Never
+#                real money. Needs commands. To turn it on for a server, add it
+#                to that server's list, for example
+#                  plugins = ["fence", "destination", "backup", "commands", "panel", "registry", "arcade"]
+#                then switch it on at the Controller (OPERATOR-MANUAL.md, "Arcade").
+#
+# Other plugins (made with the Heimdall SDK or for Space Engineers):
+#   extra_plugins = ['C:\SE plugins\Acme.Plugin.dll']       # loaded like Heimdall's
+#   extra_plugin_files = ['C:\SE plugins\Acme.Helpers.dll']  # DLLs it needs beside it
+# They are copied into the server's heimdall\plugins folder and checked before each start.
+# To pin a DLL to the exact file you checked (it then refuses any other version):
+#   extra_plugins = [{ path = 'C:\SE plugins\Acme.Plugin.dll', sha256 = '<SHA-256 from Get-FileHash>' }]
+[[instance]]
+spec = "servers/alpha.toml"
+plugins = ["fence", "destination", "backup", "commands", "panel", "registry"]
+
+[[instance]]
+spec = "servers/beta.toml"
+plugins = ["fence", "destination", "backup", "commands", "panel", "registry"]
+
+# A daily restart with an in-game countdown, for example:
+# [instance.schedule]
+# daily_utc = ["04:00"]
+# countdown_seconds = [600, 300, 60, 10]
+# message = "Server restart in {time}. The world will be saved first."

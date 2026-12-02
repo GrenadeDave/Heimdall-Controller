@@ -1,0 +1,34 @@
+{
+  "schema": "heimdall.activation-grant.fixture.v1",
+  "note": "Cross-language fixture. The Rust Controller projection (authority_store::activation_grant) and the C# destination guard must agree on every field before a spawn is dispatched.",
+  "grant": {
+    "schema": "heimdall.activation-grant.v1",
+    "state": "granted",
+    "reason": null,
+    "clusterId": "00000000000000000000000000000001",
+    "logicalGridId": "ffffffffffffffffffffffffffffffff",
+    "revision": "6",
+    "phase": "ActivationStarted",
+    "ownerNode": "beta",
+    "ownerEpoch": "4",
+    "attemptKey": "heimdall-attempt.v1:00000000000000000000000000000001:alpha:1:000000000000000000000000000003e8",
+    "sourceNode": "alpha",
+    "sourceWorld": "00000000000000000000000000000006",
+    "sourceSession": "00000000000000000000000000000010",
+    "sourceLocalEntity": "41",
+    "destinationNode": "beta",
+    "destinationWorld": "00000000000000000000000000000008",
+    "destinationSession": "00000000000000000000000000000012",
+    "payloadSha256": "d96b6b5731059547b108436c132fb1004f6a6433a2e98d8cbf67504d67bcf8f5",
+    "structuralSha256": "0404040404040404040404040404040404040404040404040404040404040404",
+    "payloadState": "retained"
+  },
+  "scope": {
+    "schema": "heimdall.activation-scope.v1",
+    "attemptKey": "heimdall-attempt.v1:00000000000000000000000000000001:alpha:1:000000000000000000000000000003e8",
+    "logicalGridId": "ffffffffffffffffffffffffffffffff",
+    "destinationNode": "beta",
+    "payloadSha256": "d96b6b5731059547b108436c132fb1004f6a6433a2e98d8cbf67504d67bcf8f5",
+    "structuralSha256": "0404040404040404040404040404040404040404040404040404040404040404"
+  }
+}

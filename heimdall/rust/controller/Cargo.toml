@@ -1,0 +1,38 @@
+[package]
+name = "heimdall-controller"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio"] }
+heimdall-authority = { path = "../authority" }
+heimdall-sector = { path = "../sector" }
+# L5-07 #1: the Controller runs its own accept loop (connection cap, header
+# and body timeouts); both crates are already in the tree through axum.
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio", "service"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# L8 A2: round seeds (HMAC-SHA256) and epoch secrets (OS random); both already in the lock file.
+hmac = "0.12"
+getrandom = "0.4"
+tokio = { version = "1", features = ["macros", "rt", "net", "signal", "sync", "time"] }
+
+[features]
+# L8 A3: lab builds only. `POST /v1/arcade/sweep {atUnixMs}` runs the sweeper on a test clock,
+# to close a week and pay its prizes in a live proof. Release builds refuse it.
+lab-clock = []
+
+# L5-07 LOW: the operator token file gets an owner-only DACL.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Threading",
+] }

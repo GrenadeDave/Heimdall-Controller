@@ -1,0 +1,67 @@
+{
+  "schema": "heimdall.antenna-workload.v1",
+  "clusterId": "p15-lab",
+  "syncGroup": "sg-alpha",
+  "config": {
+    "endpointTtlMs": 1500,
+    "queueCapacity": 8,
+    "relayServiceMs": 5,
+    "networkDelayMs": 2,
+    "rateCapacity": 20,
+    "rateRefillPerSec": 10,
+    "maxPayloadBytes": 512,
+    "maxEveryoneRecipients": 8,
+    "everyoneEnabled": true,
+    "healthSampleAtMs": 3000,
+    "reportAtMs": 3040
+  },
+  "hosts": [
+    { "id": "A", "online": true },
+    { "id": "B", "online": true },
+    { "id": "C", "online": true }
+  ],
+  "endpoints": [
+    { "id": "a1", "hostId": "A", "syncGroup": "sg-alpha", "ownerId": "p1", "factionId": "RED", "powered": true, "working": true, "access": [ "p1" ], "accepts": [ "targeted", "faction", "everyone" ], "lastSeenAtMs": 0 },
+    { "id": "a2", "hostId": "A", "syncGroup": "sg-alpha", "ownerId": "p2", "factionId": "BLUE", "powered": false, "working": true, "access": [ "p2" ], "accepts": [ "targeted", "faction", "everyone" ], "lastSeenAtMs": 0 },
+    { "id": "b1", "hostId": "B", "syncGroup": "sg-alpha", "ownerId": "p3", "factionId": "RED", "powered": true, "working": true, "access": [ "p3" ], "accepts": [ "targeted", "faction", "everyone" ], "lastSeenAtMs": 0 },
+    { "id": "b2", "hostId": "B", "syncGroup": "sg-alpha", "ownerId": "p4", "factionId": "BLUE", "powered": true, "working": true, "access": [ "p4" ], "accepts": [ "targeted", "faction", "everyone" ], "lastSeenAtMs": 0 },
+    { "id": "c1", "hostId": "C", "syncGroup": "sg-beta", "ownerId": "p5", "factionId": "RED", "powered": true, "working": true, "access": [ "p5" ], "accepts": [ "targeted", "faction", "everyone" ], "lastSeenAtMs": 0 }
+  ],
+  "events": [
+    { "atMs": 1100, "type": "ownership", "endpointId": "a2", "ownerId": "p1", "factionId": "RED", "access": [ "p1" ] },
+    { "atMs": 1100, "type": "power", "endpointId": "a2", "powered": true },
+    { "atMs": 1600, "type": "heartbeat", "endpointId": "a1" },
+    { "atMs": 1600, "type": "heartbeat", "endpointId": "b1" },
+    { "atMs": 1650, "type": "power", "endpointId": "b1", "powered": false },
+    { "atMs": 1680, "type": "heartbeat", "endpointId": "b2" },
+    { "atMs": 1750, "type": "power", "endpointId": "b1", "powered": true },
+    { "atMs": 1760, "type": "working", "endpointId": "b1", "working": false },
+    { "atMs": 1780, "type": "working", "endpointId": "b1", "working": true },
+    { "atMs": 1800, "type": "heartbeat", "endpointId": "b1" },
+    { "atMs": 1900, "type": "host", "hostId": "B", "online": false },
+    { "atMs": 2000, "type": "host", "hostId": "B", "online": true },
+    { "atMs": 2900, "type": "heartbeat", "endpointId": "a1" },
+    { "atMs": 2900, "type": "heartbeat", "endpointId": "a2" },
+    { "atMs": 2900, "type": "heartbeat", "endpointId": "b1" },
+    { "atMs": 2900, "type": "heartbeat", "endpointId": "b2" }
+  ],
+  "messages": [
+    { "id": "m1", "atMs": 500, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h1", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m2", "atMs": 600, "sourceEndpoint": "a1", "senderId": "p1", "scope": "faction", "payloadHash": "h2", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m3", "atMs": 700, "sourceEndpoint": "a1", "senderId": "p1", "scope": "everyone", "payloadHash": "h3", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m4", "atMs": 800, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "c1", "payloadHash": "h4", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m5", "atMs": 850, "sourceEndpoint": "a2", "senderId": "p2", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h5", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m12", "atMs": 900, "sourceEndpoint": "a1", "senderId": "p2", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h12", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m7", "atMs": 1300, "sourceEndpoint": "a2", "senderId": "p1", "scope": "faction", "payloadHash": "h7", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m6", "atMs": 1600, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b2", "payloadHash": "h6", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m8", "atMs": 1700, "sourceEndpoint": "a1", "senderId": "p1", "scope": "everyone", "payloadHash": "h8", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m13", "atMs": 1770, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h13", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m9", "atMs": 1950, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h9", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m10", "atMs": 2100, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h10", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m1", "atMs": 2200, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h1", "bytes": 32, "expiresAtMs": 6000, "trafficClass": "normal" },
+    { "id": "m11", "atMs": 2300, "sourceEndpoint": "a1", "senderId": "p1", "scope": "targeted", "targetEndpoint": "b1", "payloadHash": "h11", "bytes": 32, "expiresAtMs": 2290, "trafficClass": "normal" }
+  ],
+  "generators": [
+    { "type": "burst", "prefix": "burst", "count": 40, "atMs": 3000, "sourceEndpoint": "a1", "senderId": "p1", "scope": "everyone", "bytes": 16, "expiresAtMs": 6000, "trafficClass": "burst", "expireIndex": 5, "expireAtMs": 3002 }
+  ]
+}

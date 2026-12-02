@@ -1,0 +1,22 @@
+{
+  "id": "policy-f19-grids-require-beacon",
+  "revision": 4,
+  "name": "F19 grid preflight requiring Scrap Beacon",
+  "job": "grid-groups",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": ["scrapyard-scrap-beacon"],
+  "filters": {
+    "ownership": "any",
+    "power": "unpowered",
+    "minBlocks": 20,
+    "maxBlocks": 200,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": 100.0,
+    "itemSubtypes": null,
+    "protectZones": true
+  }
+}

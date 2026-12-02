@@ -1,0 +1,29 @@
+[package]
+name = "heimdall-migrate"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# L6 world migration: read a copied Space Engineers save offline, propose a
+# sector plan and dry-run the split. Toolkit-free; never writes a save.
+[[bin]]
+name = "heimdall-migrate"
+path = "src/main.rs"
+
+[dependencies]
+flate2 = "1.1"
+heimdall-sector = { path = "../sector" }
+quick-xml = { version = "0.38.4", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+toml = "0.9"
+
+# Reads the UDP endpoint table to tell whether a server's port is taken,
+# instead of binding the wildcard address (which prompts Windows Firewall).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+] }

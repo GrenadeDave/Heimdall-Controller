@@ -1,0 +1,647 @@
+{
+  "contract": "heimdall.cleanup.observation",
+  "schemaVersion": 1,
+  "source": {
+    "nodeId": "node-f19-live",
+    "sessionId": "session-f19-static-census",
+    "worldPath": "C:\\lab\\f19-live\\instance\\Saves\\F19Fixture",
+    "worldId": "7203028f-5a77-4e40-b7d3-d1ad10442e18",
+    "engine": "VRage 1.0.0.0",
+    "plugin": "0.1.0",
+    "threadId": 1,
+    "threadName": "Main thread",
+    "elapsedPlayTimeMs": 0,
+    "simulationFrame": 0
+  },
+  "clusterId": "00000000000000000000000000000001",
+  "freshForMs": 86400000,
+  "snapshot": {
+    "schemaVersion": 1,
+    "clusterId": "00000000000000000000000000000001",
+    "capturedAtUnixMs": 1760200000000,
+    "signals": [
+      {
+        "id": "ownership",
+        "source": "engine.BigOwners",
+        "observedAtUnixMs": 1760200000000,
+        "staleAfterMs": 86400000
+      },
+      {
+        "id": "power",
+        "source": "engine.ResourceDistributor.ResourceState",
+        "observedAtUnixMs": 1760200000000,
+        "staleAfterMs": 86400000
+      },
+      {
+        "id": "presence",
+        "source": "engine.Players.GetPlayers",
+        "observedAtUnixMs": 1760200000000,
+        "staleAfterMs": 86400000
+      },
+      {
+        "id": "authority",
+        "source": "engine.IMyCubeGrid.IsBlockTrasferInProgress",
+        "observedAtUnixMs": 1760200000000,
+        "staleAfterMs": 86400000
+      }
+    ],
+    "zones": [],
+    "gridGroups": [
+      {
+        "id": "group-ba1f4b7e58094642",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "75358783710659536",
+            "position": [
+              0.9400974392428907,
+              -56.081086127231174,
+              21.07769378016019
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 1442,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-a331d706606585c4",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "84844223111426725",
+            "position": [
+              1.8411882325599436,
+              -60.302340686654134,
+              33.834073396044914
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 163,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-1626483152cff248",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "95783646977542611",
+            "position": [
+              12.989433354770881,
+              -57.371271875555976,
+              34.945907744278884
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 2187,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          },
+          {
+            "gridId": "96558405095676546",
+            "position": [
+              14.945520202774787,
+              -102.44740790161995,
+              6.738443346339409
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 2,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          },
+          {
+            "gridId": "105647867059030586",
+            "position": [
+              43.56404952253797,
+              -65.44087904724984,
+              81.31478819401855
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 46,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          },
+          {
+            "gridId": "108853629959680414",
+            "position": [
+              -46.43223782334826,
+              -99.97983664307503,
+              14.600784154254143
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 49,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          },
+          {
+            "gridId": "118449365518356596",
+            "position": [
+              37.2463400765846,
+              -57.51985281739144,
+              67.71906218083495
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 2,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-f1399b0e738a7a79",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "120809128344481657",
+            "position": [
+              -905.5014898375084,
+              201.58813744750114,
+              842.3528054669678
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 1128,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-42134a604ee373bb",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "128994285600198967",
+            "position": [
+              -925.6507207945397,
+              207.0593898889074,
+              772.7931741193115
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 347,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      },
+      {
+        "id": "group-7f51aa32b69708d9",
+        "manifestSha256": null,
+        "members": [
+          {
+            "gridId": "136103708479860010",
+            "position": [
+              79.96449624295383,
+              -95.8375863713718,
+              70.30672820398831
+            ],
+            "owner": {
+              "kind": "unknown",
+              "id": null,
+              "source": "static-save-census"
+            },
+            "powered": null,
+            "blocks": 612,
+            "builtAtUnixMs": null,
+            "lastActivityUnixMs": null,
+            "occupied": false,
+            "inTransfer": false
+          }
+        ]
+      }
+    ],
+    "floatingItems": [
+      {
+        "id": "73504094820617973",
+        "subtype": "Detector",
+        "position": [
+          42.676785173040116,
+          -84.47418139628826,
+          8.677264579449911
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "75545888561561558",
+        "subtype": "ClangCola",
+        "position": [
+          56.99399928297498,
+          -78.36093395981698,
+          54.28808912785644
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "76079732928944377",
+        "subtype": "Iron",
+        "position": [
+          58.93823222364881,
+          -84.47087346888839,
+          16.543632836657707
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "77452796334251888",
+        "subtype": "Iron",
+        "position": [
+          58.74763468946912,
+          -84.63630315694718,
+          15.540266843157951
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "87209072618424857",
+        "subtype": "WelderItem",
+        "position": [
+          -3.1663076475670096,
+          -54.01427954468636,
+          32.65148672612304
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "89239633263779301",
+        "subtype": "Medkit",
+        "position": [
+          -17.22805615220568,
+          -55.925755679940266,
+          23.26630148442382
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "89369112162146665",
+        "subtype": "Explosives",
+        "position": [
+          45.60312632765272,
+          -86.7712165716639,
+          2.6954306081115647
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "91824283871572742",
+        "subtype": "Motor",
+        "position": [
+          -3.8247053221275564,
+          -53.698662937020345,
+          32.982903809863274
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "97190423026748094",
+        "subtype": "Iron",
+        "position": [
+          58.39256457533338,
+          -84.66160452399163,
+          16.13586124928588
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "102142197225629812",
+        "subtype": "WelderItem",
+        "position": [
+          7.837358276505256,
+          -64.53596037659554,
+          28.291686387377922
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "107212802049095450",
+        "subtype": "Iron",
+        "position": [
+          59.86595706190565,
+          -84.83687901530175,
+          16.06849226506347
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "115797726360519143",
+        "subtype": "SteelPlate",
+        "position": [
+          7.150163452286506,
+          -64.27902144226937,
+          28.257665009814446
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "116826803794257264",
+        "subtype": "Iron",
+        "position": [
+          59.08721141066053,
+          -84.52816333655028,
+          16.142961354571526
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "117867416752614553",
+        "subtype": "Thrust",
+        "position": [
+          7.6554391786048654,
+          -64.32863348755745,
+          29.060288758593742
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "129538281228011773",
+        "subtype": "Powerkit",
+        "position": [
+          41.68773172344663,
+          -84.31718571517376,
+          7.694145949202721
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "131272165699304648",
+        "subtype": "InteriorPlate",
+        "position": [
+          -3.8272459105064627,
+          -53.819546878670735,
+          32.35194525273437
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "132329963709370512",
+        "subtype": "Iron",
+        "position": [
+          59.58103350843885,
+          -84.58319999310879,
+          16.028236241656487
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "139501317102061417",
+        "subtype": "HandDrillItem",
+        "position": [
+          46.08772782530286,
+          -86.85860842499642,
+          3.202627034503166
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "141315116036024786",
+        "subtype": "Iron",
+        "position": [
+          59.29972056593397,
+          -85.02844315800576,
+          15.690208764392082
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      },
+      {
+        "id": "144004813799378890",
+        "subtype": "CosmicCoffee",
+        "position": [
+          56.453431884903694,
+          -77.97948282990365,
+          55.17474302800292
+        ],
+        "owner": {
+          "kind": "unowned",
+          "id": null,
+          "source": "static-save-census"
+        },
+        "droppedAtUnixMs": null,
+        "lastActivityUnixMs": null
+      }
+    ],
+    "players": [],
+    "archives": []
+  },
+  "providers": [
+    {
+      "id": "scrapyard-scrap-beacon",
+      "state": "unavailable",
+      "observedAtUnixMs": null,
+      "detail": "no verified Scrap Beacon adapter is present in this build"
+    }
+  ],
+  "cost": {
+    "gridsRead": 10,
+    "blocksRead": 5978,
+    "floatingItemsRead": 20,
+    "playersRead": 0,
+    "zonesRead": 0,
+    "elapsedMs": 0,
+    "limits": {
+      "maxGrids": 128,
+      "maxBlocks": 20000,
+      "maxFloatingItems": 256,
+      "maxPlayers": 64
+    },
+    "truncated": false,
+    "engineReads": [
+      "MyAPIGateway.Entities.GetEntities",
+      "MyCubeGrid.BlocksCount",
+      "IMyCubeGrid.GetBlocks",
+      "IMyCubeGrid.BigOwners",
+      "IMyCubeGrid.ResourceDistributor.ResourceState",
+      "IMyCubeGrid.IsBlockTrasferInProgress",
+      "IMyShipController.Pilot",
+      "MyAPIGateway.Players.GetPlayers"
+    ]
+  },
+  "unverified": [
+    "static-save-census: values are read from the saved world XML, not from a live engine observation",
+    "occupancy: assumed false for an empty dedicated server; the live probe must confirm",
+    "power: not read from the static save; the live probe must supply it",
+    "activity: no native per-grid activity source; lastActivityUnixMs is null",
+    "build-age: no native build timestamp; builtAtUnixMs is null",
+    "faction-ownership: BigOwners is not resolved by the static census",
+    "in-transfer: the static save cannot report live transfer state",
+    "floating-item-age: droppedAtUnixMs is null",
+    "scrap-beacon: no verified Scrap Beacon provider; zones are empty",
+    "archives: vault receipts are not part of the read-only bridge"
+  ]
+}

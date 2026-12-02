@@ -1,0 +1,182 @@
+// Standalone worlds and About.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip } from "controls.slint";
+import { AboutSlint } from "std-widgets.slint";
+
+component KeyValue inherits HorizontalLayout {
+    in property <string> key;
+    in property <string> value;
+    spacing: 12px;
+    min-height: 30px;
+    accessible-role: text;
+    accessible-label: root.key + ": " + root.value;
+    Text { text: root.key; color: Theme.text-dim; font-size: 13px; vertical-alignment: center; width: 120px; accessible-role: none; }
+    Text { text: root.value; color: Theme.text; font-size: 13px; vertical-alignment: center; horizontal-alignment: left; wrap: word-wrap; horizontal-stretch: 1; accessible-role: none; }
+}
+
+component SectionTitle inherits HorizontalLayout {
+    in property <string> icon;
+    in property <string> text;
+    in property <string> note;
+    spacing: 10px;
+    height: 32px;
+    Icon { text: root.icon; width: 22px; }
+    Text { text: root.text; font-size: 17px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 0; }
+    Text { text: root.note; font-size: Theme.small; color: Theme.text-dim; vertical-alignment: center; horizontal-alignment: left; horizontal-stretch: 1; overflow: elide; }
+}
+
+component WorldCard inherits Panel {
+    in property <string> world;
+    in property <string> world-detail;
+    in property <string> general;
+    callback open-map;
+    accessible-role: groupbox;
+    accessible-label: root.world + " sector-mapped world";
+    VerticalLayout {
+        padding: 20px;
+        spacing: 6px;
+        alignment: start;
+        Text { text: "Sector-mapped world"; color: Theme.cyan; font-size: 13px; }
+        Text { text: root.world; color: Theme.text; font-size: 24px; font-weight: 600; }
+        Text { text: root.world-detail; color: Theme.text-dim; font-size: 13px; wrap: word-wrap; }
+        Rectangle { height: 8px; }
+        KeyValue { key: "General sector"; value: root.general; }
+        Rectangle { height: 8px; }
+        HorizontalLayout {
+            alignment: start;
+            HButton {
+                icon: Glyph.map;
+                label: "Open sector map";
+                clicked => { root.open-map(); }
+            }
+        }
+    }
+}
+
+component LobbyCard inherits Panel {
+    in property <bool> has-lobby;
+    in property <string> lobby-name;
+    in property <string> lobby-host;
+    in property <string> lobby-setting;
+    in property <string> lobby-description;
+    callback select-lobby;
+    accessible-role: groupbox;
+    accessible-label: "Standalone worlds";
+    VerticalLayout {
+        padding: 20px;
+        spacing: 6px;
+        alignment: start;
+        Text { text: "Standalone world"; color: Theme.cyan; font-size: 13px; }
+        if root.has-lobby: Text { text: root.lobby-name; color: Theme.text; font-size: 24px; font-weight: 600; }
+        if root.has-lobby: Text { text: root.lobby-description; color: Theme.text-dim; font-size: 13px; wrap: word-wrap; }
+        if root.has-lobby: Rectangle { height: 8px; }
+        if root.has-lobby: KeyValue { key: "Host"; value: root.lobby-host; }
+        if root.has-lobby: KeyValue { key: "Setting"; value: root.lobby-setting; }
+        if root.has-lobby: KeyValue { key: "Sync"; value: "Isolated · not part of the sector map"; }
+        if root.has-lobby: Rectangle { height: 8px; }
+        if root.has-lobby: HorizontalLayout {
+            alignment: start;
+            HButton {
+                icon: Glyph.info;
+                label: "Show details";
+                clicked => { root.select-lobby(); }
+            }
+        }
+        if !root.has-lobby: Text {
+            text: "No standalone world is configured. A lobby or event world appears here once the Controller is started with --atlas-lobby.";
+            color: Theme.text-dim;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+}
+
+export component WorldsPage inherits Rectangle {
+    in property <bool> narrow;
+    in property <string> world;
+    in property <string> world-detail;
+    in property <string> general;
+    in property <bool> has-lobby;
+    in property <string> lobby-name;
+    in property <string> lobby-host;
+    in property <string> lobby-setting;
+    in property <string> lobby-description;
+    callback open-map;
+    callback select-lobby;
+    Flickable {
+        VerticalLayout {
+            padding: root.narrow ? 12px : 24px;
+            spacing: 16px;
+            alignment: start;
+            SectionTitle {
+                icon: Glyph.globe;
+                text: "Worlds";
+                note: root.narrow ? "" : "Sector-mapped worlds share one universe; standalone worlds run on their own.";
+            }
+            if !root.narrow: HorizontalLayout {
+                spacing: 16px;
+                WorldCard { world: root.world; world-detail: root.world-detail; general: root.general; open-map => { root.open-map(); } }
+                LobbyCard {
+                    has-lobby: root.has-lobby; lobby-name: root.lobby-name; lobby-host: root.lobby-host;
+                    lobby-setting: root.lobby-setting; lobby-description: root.lobby-description;
+                    select-lobby => { root.select-lobby(); }
+                }
+            }
+            if root.narrow: WorldCard { world: root.world; world-detail: root.world-detail; general: root.general; open-map => { root.open-map(); } }
+            if root.narrow: LobbyCard {
+                has-lobby: root.has-lobby; lobby-name: root.lobby-name; lobby-host: root.lobby-host;
+                lobby-setting: root.lobby-setting; lobby-description: root.lobby-description;
+                select-lobby => { root.select-lobby(); }
+            }
+        }
+    }
+}
+
+export component AboutDialog inherits Rectangle {
+    in property <string> version;
+    callback close;
+    background: #02060bcc;
+    accessible-role: groupbox;
+    accessible-label: "About Heimdall Controller";
+    init => { close-button.focus(); }
+    TouchArea { }
+    FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                root.close();
+                return accept;
+            }
+            return reject;
+        }
+        Panel {
+            x: (root.width - self.width) / 2;
+            y: (root.height - self.height) / 2;
+            width: min(root.width - 32px, 440px);
+            height: content.preferred-height;
+            background: Theme.panel-solid;
+            content := VerticalLayout {
+                padding: 24px;
+                spacing: 10px;
+                Text { text: "Heimdall Controller"; font-size: 22px; font-weight: 600; color: Theme.text; }
+                Text { text: "Version " + root.version + " · operator console for Space Engineers servers"; font-size: 13px; color: Theme.text-dim; wrap: word-wrap; }
+                Rectangle { height: 1px; background: Theme.hairline; }
+                Text { text: "The interface is built with Slint under the Slint Royalty-free Desktop, Mobile and Web Applications License 2.0."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                Rectangle {
+                    height: 140px;
+                    border-radius: 8px;
+                    background: #ffffff;
+                    AboutSlint { }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    close-button := HButton {
+                        icon: Glyph.close;
+                        label: "Close";
+                        clicked => { root.close(); }
+                    }
+                }
+            }
+        }
+    }
+}

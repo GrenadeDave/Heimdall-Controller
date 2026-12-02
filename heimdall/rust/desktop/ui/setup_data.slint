@@ -1,0 +1,113 @@
+// Shared Setup state and small pieces used by setup.slint and mods.slint.
+
+import { Theme } from "theme.slint";
+
+export struct ModItem {
+    id: string,
+    name: string,
+    detail: string,
+    priority: string,
+    in-order: bool,
+    missing: bool,
+    has-thumb: bool,
+    thumb: image,
+    initial: string,
+    hue: float,
+    workshop-id: string,
+    source: string,
+    source-tone: int,
+}
+
+export global SetupData {
+    in property <int> step;
+    in-out property <string> server-name;
+    in-out property <string> server-port;
+    in property <string> notice;
+    in property <int> notice-tone;
+    in property <bool> has-universe;
+    in property <string> universe-title;
+    in property <string> universe-summary;
+    in property <string> universe-source;
+    in property <[string]> universe-issues;
+    in property <string> folder;
+    in property <[ModItem]> mods;
+    in property <int> selection;
+    in property <bool> selection-in-order;
+    in property <bool> selection-missing;
+    // Full load order (Review).
+    in property <[ModItem]> order;
+    // Mods page: filtered lists and search state.
+    in-out property <string> query;
+    in property <int> query-action;      // 0 filter, 1 add, 2 duplicate, 3 invalid
+    in property <string> query-message;
+    in property <[ModItem]> available;
+    in property <[ModItem]> load-order;  // filtered; `priority` is the real priority
+    in property <string> available-count;
+    in property <string> order-count;
+    in property <bool> can-drag;         // false while filtering
+    in property <string> selected-id;
+    in property <bool> selected-in-order;
+    in property <bool> looking-up;
+    in property <string> undo-text;
+    in-out property <bool> bulk-open;
+    in-out property <string> bulk-text;
+    in property <[string]> bulk-report;
+    in-out property <int> mods-tab;      // compact: 0 available, 1 load order
+    in-out property <int> mods-view;     // 0 icons (thumbnails), 1 list; saved per user
+    in property <[string]> warnings;
+    in property <string> exported;
+    callback next();
+    callback back();
+    callback go-to(int);
+    callback server-edited();
+    callback use-starter();
+    callback open-universe();
+    callback edit-universe();
+    callback choose-folder();
+    callback rescan();
+    callback select-mod(int);
+    callback add-mod();
+    callback move-mod(int);
+    callback remove-mod();
+    callback query-edited();
+    callback add-from-query();
+    callback select-id(string);
+    callback add-id(string);
+    callback move-id(string, int);
+    callback drop(int, int);
+    callback remove-id(string);
+    callback copy-id(string);
+    callback copy-ids();
+    callback lookup();
+    callback mods-view-changed();
+    callback undo();
+    callback bulk-apply();
+    callback open-plan();
+    callback export-plan();
+}
+
+export component Thumb inherits Rectangle {
+    in property <ModItem> item;
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    clip: true;
+    // Behind a thumbnail (fitted, so a wide Workshop preview leaves bands): dark.
+    background: root.item.has-thumb ? #07131e : hsv(root.item.hue * 360, 0.45, 0.42);
+    accessible-role: none;
+    if root.item.has-thumb: Image {
+        width: 100%;
+        height: 100%;
+        source: root.item.thumb;
+        image-fit: cover;
+    }
+    if !root.item.has-thumb: Text {
+        text: root.item.initial;
+        font-size: 18px;
+        font-weight: 600;
+        color: #ffffffdd;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+}
+

@@ -1,0 +1,22 @@
+{
+  "id": "policy-f19-live-small",
+  "revision": 1,
+  "name": "F19 live world size filter",
+  "job": "grid-groups",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "any",
+    "power": "any",
+    "minBlocks": 1000,
+    "maxBlocks": null,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": null,
+    "itemSubtypes": null,
+    "protectZones": false
+  }
+}

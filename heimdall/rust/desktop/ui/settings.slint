@@ -1,0 +1,950 @@
+// Server settings (L3-13): Kits, Block refresh, Restart lobby, Server rules,
+// Player panel switches and (L3-14) Backups. Every section edits a store another lane owns
+// (Controller routes); Rust checks each form and shows problems in plain
+// words before anything is sent.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip, HField, ChoiceRow, HSelect, Segmented } from "controls.slint";
+import { MRow, MInfo, MState, StateLine, RowList, Heading, InfoList, Section } from "rows.slint";
+
+export struct SwitchItem {
+    key: string,
+    label: string,
+    on: bool,
+}
+
+export global SettingsData {
+    in-out property <int> section;
+    // Kits
+    in property <MState> kits-state;
+    in property <[MRow]> kits;
+    in property <string> kits-note;
+    in-out property <bool> kit-open;
+    in-out property <bool> kit-new;
+    in property <string> kit-heading;
+    in-out property <string> kit-id;
+    in-out property <string> kit-title;
+    in-out property <string> kit-summary;
+    in-out property <string> kit-items;
+    in-out property <string> kit-price;
+    in-out property <string> kit-cooldown: "Repeat";
+    in-out property <string> kit-hours;
+    in-out property <string> kit-rank: "player";
+    in-out property <bool> kit-seasonal;
+    in-out property <string> kit-start;
+    in-out property <string> kit-end;
+    in-out property <string> kit-lead;
+    in-out property <string> kit-grace;
+    in-out property <bool> kit-yearly;
+    in-out property <bool> kit-enabled: true;
+    in property <string> kit-start-local;
+    in property <string> kit-end-local;
+    in property <string> kit-phase;
+    in property <string> kit-icon;
+    in property <string> kit-problems;
+    // Block refresh
+    in property <MState> refresh-state;
+    in property <[MInfo]> refresh-info;
+    in-out property <bool> refresh-enabled;
+    in-out property <string> refresh-mode: "Preview";
+    in-out property <bool> refresh-inventories: true;
+    in property <[SwitchItem]> refresh-sources;
+    in-out property <string> refresh-swaps;
+    in property <string> refresh-report;
+    in property <string> refresh-problems;
+    // Restart lobby
+    in property <MState> lobby-state;
+    in-out property <bool> lobby-enabled;
+    in-out property <string> lobby-node;
+    in property <string> lobby-known;
+    in-out property <string> lobby-minutes: "15";
+    in-out property <string> lobby-addresses;
+    in property <string> lobby-problems;
+    in property <string> lobby-auto;
+    in property <string> lobby-warnings;
+    // Server rules
+    in property <MState> rules-state;
+    in-out property <string> rules-text;
+    in property <string> rules-count;
+    in-out property <bool> rules-on-join: true;
+    in-out property <string> rules-wait: "90";
+    in-out property <string> rules-welcome: "First join";
+    in property <string> rules-problems;
+    // Player panel switches (per server)
+    in property <MState> panel-state;
+    in property <[string]> panel-nodes: ["All servers"];
+    in-out property <string> panel-node: "All servers";
+    in-out property <bool> panel-fix: true;
+    in-out property <bool> panel-games;
+    in property <string> panel-problems;
+    in property <string> panel-source;
+    in-out property <string> panel-keep;
+    in property <string> panel-keep-note;
+    in-out property <string> panel-x;
+    in-out property <string> panel-y;
+    in-out property <string> panel-z;
+    // Backups (per server, L3-14; BACKUP-SCHEDULES.md)
+    in property <MState> backup-state;
+    in-out property <string> backup-node: "All servers";
+    in-out property <string> backup-mode: "Off";
+    in-out property <string> backup-every: "6";
+    in-out property <string> backup-daily: "04:00";
+    in property <string> backup-daily-local;
+    in-out property <bool> backup-before-restart;
+    in property <bool> backup-with-cleanup: true;
+    in property <string> backup-cleanup-note;
+    in-out property <string> backup-keep-count: "5";
+    in-out property <string> backup-keep-days: "14";
+    in-out property <string> backup-cap: "0";
+    in property <string> backup-source;
+    in property <bool> backup-own;
+    in property <string> backup-problems;
+    in property <[MInfo]> backup-status;
+    in property <string> backup-chip;
+    in property <int> backup-chip-tone;
+    in property <string> backup-cap-blocked;
+    in property <bool> backup-busy;
+    in-out property <bool> backup-running;
+    // The Controller has no capture-all route yet (404): Back up now is off.
+    in property <bool> backup-capture-absent;
+    // Arcade prizes (L3-16): the owner's weekly prize switch.
+    in property <MState> prizes-state;
+    in-out property <bool> prizes-enabled;
+    in property <[SwitchItem]> prize-boards;
+    in property <[MInfo]> prizes-info;
+    in property <string> prizes-chip;
+    in property <int> prizes-chip-tone;
+    in property <string> prizes-problems;
+    in property <bool> prizes-busy;
+    // View and sync distance (L3-19, L4-27): per server or all servers.
+    in property <MState> distance-state;
+    in-out property <string> distance-node: "All servers";
+    in-out property <string> distance-view;
+    in-out property <string> distance-sync;
+    in property <string> distance-view-label: "View distance, metres";
+    in property <string> distance-sync-label: "Sync distance, metres";
+    in property <string> distance-view-error;
+    in property <string> distance-sync-error;
+    in property <string> distance-view-warn;
+    in property <string> distance-sync-warn;
+    in property <string> distance-source;
+    in property <bool> distance-own;
+    in property <[MInfo]> distance-info;
+    in property <string> distance-problems;
+    in property <string> distance-chip;
+    in property <int> distance-chip-tone;
+    in property <bool> distance-busy;
+    callback load-distance();
+    callback distance-edited();
+    callback save-distance();
+    callback clear-distance();
+    // Shared
+    in property <bool> busy;
+    in property <string> confirm-text;
+    in property <string> confirm-label;
+    callback load(int);
+    callback new-kit();
+    callback kit-edited();
+    callback save-kit();
+    callback close-kit();
+    callback row-action(string, string, string);
+    callback source-toggled(int, bool);
+    callback check-swaps();
+    callback save-refresh();
+    callback save-lobby();
+    callback rules-edited();
+    callback save-rules();
+    callback save-panel();
+    callback save-backup();
+    callback backup-now();
+    callback save-prizes();
+    callback prizes-edited();
+    callback prize-board-toggled(int, bool);
+    callback clear-backup();
+    callback backup-daily-edited();
+    callback confirm();
+    callback cancel();
+}
+
+// On/off switch. A plain button for screen readers and UI Automation
+// ("Seasonal: On"), so Invoke toggles it.
+export component HSwitch inherits Rectangle {
+    in property <string> label;
+    in property <string> note;
+    in-out property <bool> on;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+    height: max(44px, lay.preferred-height);
+    accessible-role: button;
+    accessible-label: root.label + ": " + (root.on ? "On" : "Off");
+    accessible-description: root.note;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.on = !root.on; root.toggled(root.on); } }
+    forward-focus: fs;
+    opacity: root.enabled ? 1 : 0.55;
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) {
+                root.on = !root.on;
+                root.toggled(root.on);
+                return accept;
+            }
+            return reject;
+        }
+    }
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.on = !root.on; root.toggled(root.on); }
+    }
+    lay := HorizontalLayout {
+        spacing: 12px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        VerticalLayout {
+          alignment: center;
+          Rectangle {
+            width: 44px;
+            height: 24px;
+            border-radius: 12px;
+            background: root.on ? #39d0f04d : Theme.control;
+            border-width: fs.has-focus ? 2px : 1px;
+            border-color: fs.has-focus ? Theme.focus : root.on ? Theme.cyan : Theme.control-border;
+            Rectangle {
+                x: root.on ? parent.width - self.width - 4px : 4px;
+                width: 16px;
+                height: 16px;
+                border-radius: 8px;
+                background: root.on ? Theme.cyan : Theme.text-faint;
+                animate x { duration: Theme.fast; }
+            }
+          }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text { text: root.label; font-size: 13px; color: Theme.text; wrap: word-wrap; accessible-role: none; }
+            if root.note != "": Text { text: root.note; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; accessible-role: none; }
+        }
+        Text { text: root.on ? "On" : "Off"; font-size: 12px; color: root.on ? Theme.cyan : Theme.text-faint; vertical-alignment: center; accessible-role: none; }
+    }
+}
+
+// Labelled multi-line text input.
+export component HArea inherits Rectangle {
+    in property <string> label;
+    in property <string> hint;
+    in property <length> box-height: 110px;
+    in-out property <string> text;
+    callback edited();
+    height: 22px + root.box-height;
+    accessible-role: none;
+    forward-focus: input;
+    VerticalLayout {
+        spacing: 4px;
+        Text { text: root.label; font-size: 12px; color: Theme.text-dim; accessible-role: none; }
+        Rectangle {
+            height: root.box-height;
+            border-radius: 8px;
+            background: #07131e;
+            border-width: input.has-focus ? 2px : 1px;
+            border-color: input.has-focus ? Theme.focus : Theme.control-border;
+            clip: true;
+            input := TextInput {
+                x: 10px;
+                y: 8px;
+                width: parent.width - 20px;
+                height: parent.height - 16px;
+                text <=> root.text;
+                single-line: false;
+                wrap: word-wrap;
+                font-size: 13px;
+                color: Theme.text;
+                selection-background-color: #39d0f066;
+                accessible-label: root.label;
+                accessible-description: root.hint;
+                edited => { root.edited(); }
+            }
+            if root.text == "" && !input.has-focus: Text {
+                x: 10px;
+                y: 8px;
+                width: parent.width - 20px;
+                text: root.hint;
+                font-size: 13px;
+                color: Theme.text-faint;
+                wrap: word-wrap;
+                accessible-role: none;
+            }
+        }
+    }
+}
+
+// Problems in plain words, one per line; hidden when empty.
+component Problems inherits Rectangle {
+    in property <string> message;
+    visible: root.message != "";
+    height: root.message != "" ? box.preferred-height : 0px;
+    border-radius: 10px;
+    background: #3a2a1040;
+    border-width: 1px;
+    border-color: Theme.amber;
+    accessible-role: text;
+    accessible-label: "Problems: " + root.message;
+    box := HorizontalLayout {
+        padding: 10px;
+        spacing: 10px;
+        Icon { text: Glyph.warning; color: Theme.amber; width: 20px; vertical-alignment: top; }
+        Text { text: root.message; font-size: 13px; color: Theme.text; wrap: word-wrap; accessible-role: none; }
+    }
+}
+
+component Note inherits Text {
+    font-size: 12px;
+    color: Theme.text-faint;
+    wrap: word-wrap;
+}
+
+component SaveRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> name;
+    callback clicked();
+    alignment: start;
+    spacing: 8px;
+    HButton { icon: Glyph.save; label: root.label; primary: true; accessible-name: root.name; enabled: !SettingsData.busy; clicked => { root.clicked(); } }
+}
+
+// ---------------- Kits ----------------
+
+component KitList inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Kits"; note: root.narrow ? "" : SettingsData.kits-note; refresh => { SettingsData.load(0); } }
+        HorizontalLayout {
+            alignment: start;
+            HButton { icon: Glyph.add; label: "New kit"; primary: true; enabled: SettingsData.kits-state.phase == 2; clicked => { SettingsData.new-kit(); } }
+        }
+        StateLine { state: SettingsData.kits-state; empty: SettingsData.kits.length == 0; empty-text: "No kits yet. Choose New kit to make the first one."; }
+        RowList { rows: SettingsData.kits; list: "kits"; narrow: root.narrow; action(l, k, a) => { SettingsData.row-action(l, k, a); } }
+        Note { text: "Players claim kits from the Kits page of the player panel or with !kits claim. Prices are in Space Credits from the player's own account."; }
+    }
+}
+
+component KitEditor inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: SettingsData.kit-heading; note: ""; show-refresh: false; }
+        Problems { message: SettingsData.kit-problems; }
+        HorizontalLayout {
+            spacing: 8px;
+            alignment: start;
+            HButton { icon: Glyph.save; label: "Save kit"; primary: true; enabled: !SettingsData.busy; clicked => { SettingsData.save-kit(); } }
+            HButton { icon: Glyph.close; label: "Cancel"; accessible-name: "Close the kit editor"; clicked => { SettingsData.close-kit(); } }
+        }
+        if SettingsData.kit-new: HField {
+            label: "ID (lowercase letters, digits, dashes)";
+            hint: "Used by !kits claim; can't be changed later";
+            text <=> SettingsData.kit-id;
+            edited => { SettingsData.kit-edited(); }
+        }
+        if !SettingsData.kit-new: Text { text: "ID " + SettingsData.kit-id; font-size: 12px; color: Theme.text-dim; }
+        HField { label: "Title (up to 48 characters)"; text <=> SettingsData.kit-title; edited => { SettingsData.kit-edited(); } }
+        HField { label: "Summary (optional, up to 200)"; text <=> SettingsData.kit-summary; edited => { SettingsData.kit-edited(); } }
+        HArea {
+            label: "Items, one per line";
+            hint: "Ingot/Iron 100\nComponent/SteelPlate 20";
+            box-height: 96px;
+            text <=> SettingsData.kit-items;
+            edited => { SettingsData.kit-edited(); }
+        }
+        if SettingsData.kit-icon != "": Text { text: SettingsData.kit-icon; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 10px;
+            HField { label: "Price (Space Credits; 0 is free)"; numeric: true; text <=> SettingsData.kit-price; edited => { SettingsData.kit-edited(); } }
+            if !root.narrow && SettingsData.kit-cooldown == "Repeat": HField { label: "Hours between claims"; numeric: true; text <=> SettingsData.kit-hours; edited => { SettingsData.kit-edited(); } }
+        }
+        ChoiceRow { label: "How often"; options: ["Repeat", "Once"]; value <=> SettingsData.kit-cooldown; changed => { SettingsData.kit-edited(); } }
+        if root.narrow && SettingsData.kit-cooldown == "Repeat": HField { label: "Hours between claims"; numeric: true; text <=> SettingsData.kit-hours; edited => { SettingsData.kit-edited(); } }
+        ChoiceRow { label: "Lowest rank that may claim"; options: ["player", "moderator", "admin", "owner"]; value <=> SettingsData.kit-rank; changed => { SettingsData.kit-edited(); } }
+        HSwitch { label: "Seasonal"; note: "Only claimable between two dates (UTC)"; on <=> SettingsData.kit-seasonal; toggled => { SettingsData.kit-edited(); } }
+        if SettingsData.kit-seasonal: VerticalLayout {
+            spacing: 10px;
+            HField { label: "Opens (UTC, YYYY-MM-DD HH:MM)"; text <=> SettingsData.kit-start; edited => { SettingsData.kit-edited(); } }
+            if SettingsData.kit-start-local != "": Text { text: SettingsData.kit-start-local; font-size: 12px; color: Theme.cyan; }
+            HField { label: "Closes (UTC, YYYY-MM-DD HH:MM)"; text <=> SettingsData.kit-end; edited => { SettingsData.kit-edited(); } }
+            if SettingsData.kit-end-local != "": Text { text: SettingsData.kit-end-local; font-size: 12px; color: Theme.cyan; }
+            HorizontalLayout {
+                spacing: 10px;
+                HField { label: root.narrow ? "Show early (days)" : "Show as coming soon (days before)"; numeric: true; text <=> SettingsData.kit-lead; edited => { SettingsData.kit-edited(); } }
+                HField { label: root.narrow ? "Grace (days)" : "Grace after it closes (days)"; numeric: true; text <=> SettingsData.kit-grace; edited => { SettingsData.kit-edited(); } }
+            }
+            HSwitch { label: "Every year"; note: "Same dates each year"; on <=> SettingsData.kit-yearly; toggled => { SettingsData.kit-edited(); } }
+        }
+        HSwitch { label: "Enabled"; note: "Off hides the kit from every player"; on <=> SettingsData.kit-enabled; toggled => { SettingsData.kit-edited(); } }
+        HorizontalLayout {
+            spacing: 8px;
+            Icon { text: Glyph.clock; color: Theme.cyan; width: 18px; }
+            Text { text: "Now: " + SettingsData.kit-phase; font-size: 13px; color: Theme.text; wrap: word-wrap; vertical-alignment: center; }
+        }
+    }
+}
+
+component KitsSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if root.narrow && !SettingsData.kit-open: KitList { narrow: true; }
+    if root.narrow && SettingsData.kit-open: KitEditor { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { horizontal-stretch: 1; alignment: start; KitList { } }
+        if SettingsData.kit-open: VerticalLayout { horizontal-stretch: 1; alignment: start; KitEditor { } }
+    }
+}
+
+// ---------------- Block refresh ----------------
+
+component RefreshMain inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Block refresh"; note: root.narrow ? "" : "Updates old block values when grids spawn"; refresh => { SettingsData.load(1); } }
+        StateLine { state: SettingsData.refresh-state; empty: false; empty-text: ""; }
+        if SettingsData.refresh-state.phase == 2: VerticalLayout {
+            spacing: 10px;
+            Note { text: "When a mod makes a block hold more, ships saved before the change keep the old size. Block refresh sets them to the block's current values as they spawn. Items are never deleted."; }
+            InfoList { rows: SettingsData.refresh-info; narrow: root.narrow; }
+            HSwitch { label: "Block refresh"; note: "Off by default"; on <=> SettingsData.refresh-enabled; }
+            ChoiceRow { label: "Mode"; options: ["Preview", "Apply"]; value <=> SettingsData.refresh-mode; }
+            Note { text: SettingsData.refresh-mode == "Preview" ? "Preview logs what it would change and changes nothing." : "Apply changes grids as they spawn. It needs one saved preview first."; }
+            HSwitch { label: "Refresh inventory sizes"; note: "Volume, mass and item count; never below what the inventory holds"; on <=> SettingsData.refresh-inventories; }
+        }
+    }
+}
+
+component RefreshSources inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Where it runs"; note: ""; show-refresh: false; }
+        for s[i] in SettingsData.refresh-sources: HSwitch {
+            label: s.label;
+            on: s.on;
+            toggled(v) => { SettingsData.source-toggled(i, v); }
+        }
+        Note { text: "Grids already in the world are fixed by a sweep, not by Grids loading with the world."; }
+    }
+}
+
+component RefreshSwaps inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Swap rules"; note: root.narrow ? "" : "Turn block X into block Y on spawn"; show-refresh: false; }
+        HArea {
+            label: "One rule per line: From -> To, optionally | sources";
+            hint: "CargoContainer/LargeBlockSmallContainer -> CargoContainer/ModSmallContainer\nAssembler/LargeAssembler -> Assembler/ModAssembler | mes, prefab";
+            box-height: 96px;
+            text <=> SettingsData.refresh-swaps;
+        }
+        Note { text: "Y must be the same type, grid size, block size and mount points as X, and buildable by players. By default swaps skip restores, transfers, Fix ship and world load."; }
+        HorizontalLayout {
+            alignment: start;
+            HButton { icon: Glyph.search; label: "Check rules"; accessible-name: "Check swap rules against each server"; enabled: !SettingsData.busy; clicked => { SettingsData.check-swaps(); } }
+        }
+        if SettingsData.refresh-report != "": Text { text: SettingsData.refresh-report; font-size: 12px; color: Theme.text; wrap: word-wrap; }
+    }
+}
+
+component RefreshSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    // Save sits above the long form, so it is never below the fold.
+    if SettingsData.refresh-state.phase == 2: Section {
+        Problems { message: SettingsData.refresh-problems; }
+        SaveRow { label: "Save and send to servers"; name: "Save block refresh settings"; clicked => { SettingsData.save-refresh(); } }
+        Note { text: "Saving queues a configure job on every server; each applies it within a few seconds."; }
+    }
+    if root.narrow: RefreshMain { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { horizontal-stretch: 1; alignment: start; spacing: 14px; RefreshMain { } RefreshSwaps { } }
+        VerticalLayout { horizontal-stretch: 1; alignment: start; if SettingsData.refresh-state.phase == 2: RefreshSources { } }
+    }
+    if root.narrow && SettingsData.refresh-state.phase == 2: RefreshSources { narrow: true; }
+    if root.narrow && SettingsData.refresh-state.phase == 2: RefreshSwaps { narrow: true; }
+}
+
+// ---------------- Restart lobby ----------------
+
+component LobbySection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Restart lobby"; note: root.narrow ? "" : "Where players wait while their server restarts"; refresh => { SettingsData.load(2); } }
+        StateLine { state: SettingsData.lobby-state; empty: false; empty-text: ""; }
+        if SettingsData.lobby-state.phase == 2: VerticalLayout {
+            spacing: 10px;
+            HSwitch { label: "Restart lobby"; note: "Move players to the lobby server during a restart, then back home"; on <=> SettingsData.lobby-enabled; }
+            HField { label: "Lobby server"; hint: SettingsData.lobby-known; text <=> SettingsData.lobby-node; }
+            if SettingsData.lobby-known != "": Note { text: SettingsData.lobby-known; }
+            HField { label: "Send players home after (minutes, 1–120)"; numeric: true; text <=> SettingsData.lobby-minutes; }
+            Note { text: "If a home server isn't back by then, the player stays in the lobby and you get an alert."; }
+            if SettingsData.lobby-auto != "": VerticalLayout {
+                spacing: 4px;
+                Text { text: "Join addresses in use"; font-size: 12px; color: Theme.text-dim; }
+                Text { text: SettingsData.lobby-auto; font-size: 13px; color: Theme.text; wrap: word-wrap; }
+            }
+            if SettingsData.lobby-warnings != "": Problems { message: SettingsData.lobby-warnings; }
+            HArea {
+                label: "Typed join addresses (optional), one per line: server = host:port";
+                hint: SettingsData.lobby-auto != "" ? "Empty: each server uses its automatic address" : "lobby = 203.0.113.5:27016\nalpha = 203.0.113.5:27017";
+                box-height: 88px;
+                text <=> SettingsData.lobby-addresses;
+            }
+            Note { text: SettingsData.lobby-auto != "" ? "A typed address wins over the automatic one. Type one only when players' games can't reach the automatic address." : "The address players' games connect to. The lobby server needs one before the lobby can be turned on."; }
+            Problems { message: SettingsData.lobby-problems; }
+            SaveRow { label: "Save lobby settings"; name: "Save restart lobby settings"; clicked => { SettingsData.save-lobby(); } }
+        }
+    }
+}
+
+// ---------------- Server rules ----------------
+
+component RulesMain inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Server rules"; note: root.narrow ? "" : "The owner's words players see"; refresh => { SettingsData.load(3); } }
+        StateLine { state: SettingsData.rules-state; empty: false; empty-text: ""; }
+        if SettingsData.rules-state.phase == 2: VerticalLayout {
+            spacing: 10px;
+            HArea {
+                label: "Rules and welcome text";
+                hint: "Be kind. No griefing. Ask an admin with !help.";
+                box-height: root.narrow ? 140px : 200px;
+                text <=> SettingsData.rules-text;
+                edited => { SettingsData.rules-edited(); }
+            }
+            Text { text: SettingsData.rules-count; font-size: 12px; color: Theme.text-dim; horizontal-alignment: right; }
+            Note { text: "Players see it on the Server rules page of the player panel and with !motd."; }
+            HSwitch { label: "Send it when a player joins"; note: "Privately, once their character spawns"; on <=> SettingsData.rules-on-join; }
+            HField { label: "Send after at most (seconds, 0–600)"; numeric: true; text <=> SettingsData.rules-wait; }
+            ChoiceRow {
+                label: "Welcome page in the player panel";
+                options: ["First join", "Every join", "Off"];
+                value <=> SettingsData.rules-welcome;
+            }
+            Note { text: "The panel opens a Welcome page with this text and the server rules. While it is on, the game's own message of the day stays blank so players don't see it twice."; }
+            Problems { message: SettingsData.rules-problems; }
+            SaveRow { label: "Save rules"; name: "Save server rules"; clicked => { SettingsData.save-rules(); } }
+        }
+    }
+}
+
+// ---------------- View and sync distance (L3-19) ----------------
+
+component FieldNote inherits Text {
+    in property <bool> bad;
+    font-size: 12px;
+    wrap: word-wrap;
+    color: root.bad ? Theme.bad : Theme.amber;
+}
+
+component DistanceSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "View and sync distance"; note: root.narrow ? "" : "Per server or all servers"; refresh => { SettingsData.load-distance(); } }
+        if !root.narrow || SettingsData.panel-nodes.length <= 3: ChoiceRow {
+            label: "Server";
+            options: SettingsData.panel-nodes;
+            value <=> SettingsData.distance-node;
+            changed => { SettingsData.load-distance(); }
+        }
+        if root.narrow && SettingsData.panel-nodes.length > 3: HSelect {
+            label: "Server";
+            options: SettingsData.panel-nodes;
+            value <=> SettingsData.distance-node;
+            changed => { SettingsData.load-distance(); }
+        }
+        StateLine { state: SettingsData.distance-state; empty: false; empty-text: ""; }
+        if SettingsData.distance-state.phase == 2: VerticalLayout {
+            spacing: 10px;
+            Text { text: "Using: " + SettingsData.distance-source; font-size: 12px; color: Theme.cyan; wrap: word-wrap; }
+            HField { label: SettingsData.distance-view-label; hint: "15000"; numeric: true; text <=> SettingsData.distance-view; changed text => { SettingsData.distance-edited(); } }
+            if SettingsData.distance-view-error != "": FieldNote { bad: true; text: SettingsData.distance-view-error; accessible-label: "View distance problem: " + self.text; }
+            if SettingsData.distance-view-error == "" && SettingsData.distance-view-warn != "": FieldNote { text: SettingsData.distance-view-warn; accessible-label: "View distance warning: " + self.text; }
+            HField { label: SettingsData.distance-sync-label; hint: "3000"; numeric: true; text <=> SettingsData.distance-sync; changed text => { SettingsData.distance-edited(); } }
+            if SettingsData.distance-sync-error != "": FieldNote { bad: true; text: SettingsData.distance-sync-error; accessible-label: "Sync distance problem: " + self.text; }
+            if SettingsData.distance-sync-error == "" && SettingsData.distance-sync-warn != "": FieldNote { text: SettingsData.distance-sync-warn; accessible-label: "Sync distance warning: " + self.text; }
+            Note { text: "View distance is how far players see grids. Sync distance is how far the server keeps them up to date. Higher values cost server CPU and bandwidth for every player."; }
+            Text { text: "Applies at the next restart of each server it covers. Running servers keep their current distances until then."; font-size: 12px; color: Theme.amber; wrap: word-wrap; }
+            Problems { message: SettingsData.distance-problems; }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                HButton {
+                    icon: Glyph.save;
+                    primary: true;
+                    label: SettingsData.distance-node == "All servers" ? "Save for all servers" : "Save for this server";
+                    accessible-name: "Save distances";
+                    enabled: !SettingsData.distance-busy;
+                    clicked => { SettingsData.save-distance(); }
+                }
+                if SettingsData.distance-own: HButton {
+                    icon: Glyph.undo;
+                    label: SettingsData.distance-node == "All servers" ? (root.narrow ? "Clear" : "Clear: servers use their own cfg") : (root.narrow ? "Use All servers" : "Use the All servers values");
+                    accessible-name: "Clear these distances";
+                    enabled: !SettingsData.distance-busy;
+                    clicked => { SettingsData.clear-distance(); }
+                }
+                if !root.narrow && SettingsData.distance-chip != "": VerticalLayout {
+                    alignment: center;
+                    Chip { label: SettingsData.distance-chip; tone: SettingsData.distance-chip-tone; }
+                }
+            }
+            if root.narrow && SettingsData.distance-chip != "": HorizontalLayout {
+                alignment: start;
+                Chip { label: SettingsData.distance-chip; tone: SettingsData.distance-chip-tone; }
+            }
+            InfoList { rows: SettingsData.distance-info; narrow: root.narrow; }
+        }
+    }
+}
+
+// Wide: the rules beside the distances. Narrow: one column.
+component RulesSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if root.narrow: RulesMain { narrow: true; }
+    if root.narrow: DistanceSection { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { horizontal-stretch: 1; alignment: start; RulesMain { } }
+        VerticalLayout { horizontal-stretch: 1; alignment: start; DistanceSection { } }
+    }
+}
+
+// ---------------- Player panel ----------------
+
+component PanelSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Player panel"; note: root.narrow ? "" : "Pages players see in the in-game panel"; refresh => { SettingsData.load(4); } }
+        if !root.narrow || SettingsData.panel-nodes.length <= 3: ChoiceRow {
+            label: "Server";
+            options: SettingsData.panel-nodes;
+            value <=> SettingsData.panel-node;
+            changed => { SettingsData.load(4); }
+        }
+        // Many servers on a phone-width window: a drop-down keeps the names readable.
+        if root.narrow && SettingsData.panel-nodes.length > 3: HSelect {
+            label: "Server";
+            options: SettingsData.panel-nodes;
+            value <=> SettingsData.panel-node;
+            changed => { SettingsData.load(4); }
+        }
+        StateLine { state: SettingsData.panel-state; empty: false; empty-text: ""; }
+        HSwitch {
+            label: "Fix ship";
+            note: "Lets players repair a stuck or broken ship from the player panel: it is backed up first and put back in place.";
+            on <=> SettingsData.panel-fix;
+            enabled: SettingsData.panel-state.phase == 2;
+        }
+        HSwitch {
+            label: "Games page";
+            note: "Shows the arcade Games page (tokens, gifts and games) in the player panel.";
+            on <=> SettingsData.panel-games;
+            enabled: SettingsData.panel-state.phase == 2;
+        }
+        if SettingsData.panel-state.phase == 2: VerticalLayout {
+            spacing: 6px;
+            Text { text: "Spawn point for Teleport (metres; leave empty for none)"; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+            HorizontalLayout {
+                spacing: 8px;
+                HField { label: "X"; numeric: true; text <=> SettingsData.panel-x; }
+                HField { label: "Y"; numeric: true; text <=> SettingsData.panel-y; }
+                HField { label: "Z"; numeric: true; text <=> SettingsData.panel-z; }
+            }
+            HField {
+                label: "Respawn ship keep limit (hours, 0–168)";
+                hint: "Up to 7 days. Empty or 0: no limit";
+                numeric: true;
+                text <=> SettingsData.panel-keep;
+            }
+            Note { text: "Players can keep one respawn ship per this many hours."; }
+            if SettingsData.panel-keep-note != "": Problems { message: SettingsData.panel-keep-note; }
+        }
+        if SettingsData.panel-state.phase == 2: Text { text: "Using: " + SettingsData.panel-source + " · takes effect at the next start"; font-size: 12px; color: Theme.cyan; wrap: word-wrap; }
+        if SettingsData.panel-state.phase == 4: HorizontalLayout {
+            spacing: 8px;
+            Chip { label: "Not available yet"; tone: 2; }
+            Rectangle { }
+        }
+        Note { text: "All servers sets the cluster default; a server's own choice wins over it. Changes take effect the next time each server starts."; }
+        if SettingsData.panel-state.phase == 2: Problems { message: SettingsData.panel-problems; }
+        if SettingsData.panel-state.phase == 2: SaveRow { label: SettingsData.panel-node == "All servers" ? "Save for all servers" : "Save for this server"; name: "Save player panel switches"; clicked => { SettingsData.save-panel(); } }
+    }
+}
+
+// ---------------- Backups ----------------
+
+component BackupRun inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Backups"; note: root.narrow ? "" : "Whole-server backups: now, on a schedule, before restarts"; refresh => { SettingsData.load(6); } }
+        if !root.narrow || SettingsData.panel-nodes.length <= 3: ChoiceRow {
+            label: "Server";
+            options: SettingsData.panel-nodes;
+            value <=> SettingsData.backup-node;
+            changed => { SettingsData.load(6); }
+        }
+        if root.narrow && SettingsData.panel-nodes.length > 3: HSelect {
+            label: "Server";
+            options: SettingsData.panel-nodes;
+            value <=> SettingsData.backup-node;
+            changed => { SettingsData.load(6); }
+        }
+        StateLine { state: SettingsData.backup-state; empty: false; empty-text: ""; }
+        if SettingsData.backup-state.phase == 2: HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            HButton {
+                icon: Glyph.archive;
+                label: SettingsData.backup-node == "All servers" ? "Back up all servers now" : "Back up now";
+                accessible-name: "Back up now";
+                primary: true;
+                enabled: !SettingsData.backup-busy && !SettingsData.backup-running && !SettingsData.backup-capture-absent;
+                clicked => { SettingsData.backup-now(); }
+            }
+            if !root.narrow && SettingsData.backup-chip != "": VerticalLayout {
+                alignment: center;
+                Chip { label: SettingsData.backup-chip; tone: SettingsData.backup-chip-tone; }
+            }
+        }
+        // A phone-width window has no room beside the button.
+        if root.narrow && SettingsData.backup-state.phase == 2 && SettingsData.backup-chip != "": HorizontalLayout {
+            alignment: start;
+            Chip { label: SettingsData.backup-chip; tone: SettingsData.backup-chip-tone; }
+        }
+        if SettingsData.backup-state.phase == 2: Note { text: "Backs up every player's ship and station on the server, except ones with a pilot aboard. NPC, trade station and unowned grids aren't backed up. Ones unchanged since their last backup are skipped, so an idle server doesn't fill the vault."; }
+        if SettingsData.backup-state.phase == 2: InfoList { rows: SettingsData.backup-status; narrow: root.narrow; }
+        if SettingsData.backup-state.phase == 2: Problems { message: SettingsData.backup-cap-blocked; }
+    }
+}
+
+component BackupForm inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Schedule and keep rules"; note: ""; show-refresh: false; }
+        Problems { message: SettingsData.backup-problems; }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 8px;
+            HButton {
+                icon: Glyph.save;
+                primary: true;
+                label: SettingsData.backup-node == "All servers" ? "Save for all servers" : "Save for this server";
+                accessible-name: "Save backup settings";
+                enabled: !SettingsData.backup-busy;
+                clicked => { SettingsData.save-backup(); }
+            }
+            if SettingsData.backup-own: HButton {
+                icon: Glyph.undo;
+                label: root.narrow ? "Use All servers" : "Use the All servers settings";
+                accessible-name: "Use the All servers backup settings";
+                enabled: !SettingsData.backup-busy;
+                clicked => { SettingsData.clear-backup(); }
+            }
+        }
+        Text { text: "Using: " + SettingsData.backup-source + " · applies within 30 seconds, no restart"; font-size: 12px; color: Theme.cyan; wrap: word-wrap; }
+        ChoiceRow { label: "Schedule"; options: ["Off", "Every N hours", "Daily"]; value <=> SettingsData.backup-mode; }
+        if SettingsData.backup-mode == "Every N hours": HField {
+            label: "Hours between backups (1–168)";
+            numeric: true;
+            text <=> SettingsData.backup-every;
+        }
+        if SettingsData.backup-mode == "Every N hours": Note { text: "Counted from when the last scheduled backup started, not from midnight."; }
+        if SettingsData.backup-mode == "Daily": HField {
+            label: "Times (UTC, HH:MM, up to 8)";
+            hint: "04:00, 16:00";
+            text <=> SettingsData.backup-daily;
+            edited => { SettingsData.backup-daily-edited(); }
+        }
+        if SettingsData.backup-mode == "Daily" && SettingsData.backup-daily-local != "": Text { text: SettingsData.backup-daily-local; font-size: 12px; color: Theme.cyan; wrap: word-wrap; }
+        HSwitch {
+            label: "Before each scheduled restart";
+            note: "Backs the server up during the restart countdown. Not before a crash, manual or update restart. The restart never waits for it past the countdown.";
+            on <=> SettingsData.backup-before-restart;
+        }
+        HSwitch {
+            label: "With cleanup";
+            note: SettingsData.backup-cleanup-note;
+            on: true;
+            enabled: false;
+        }
+        Text { text: "How long to keep whole-server backups"; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+        if !root.narrow: HorizontalLayout {
+            spacing: 8px;
+            HField { label: "Per ship (1–100)"; numeric: true; text <=> SettingsData.backup-keep-count; }
+            HField { label: "Days (0 for no limit)"; numeric: true; text <=> SettingsData.backup-keep-days; }
+            HField { label: "Vault cap, GiB (0 for none)"; numeric: true; text <=> SettingsData.backup-cap; }
+        }
+        if root.narrow: HField { label: "Per ship (1–100)"; numeric: true; text <=> SettingsData.backup-keep-count; }
+        if root.narrow: HField { label: "Days (0 for no limit)"; numeric: true; text <=> SettingsData.backup-keep-days; }
+        if root.narrow: HField { label: "Vault cap, GiB (0 for none)"; numeric: true; text <=> SettingsData.backup-cap; }
+        Note { text: "Over the cap, the oldest whole-server backups go first. Each ship's newest backup is always kept. Manual, cleanup and Fix ship backups are never removed by these rules."; }
+    }
+}
+
+component BackupsSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if root.narrow: BackupRun { narrow: true; }
+    if root.narrow && SettingsData.backup-state.phase == 2: BackupForm { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { horizontal-stretch: 1; alignment: start; BackupRun { } }
+        VerticalLayout { horizontal-stretch: 1; alignment: start; if SettingsData.backup-state.phase == 2: BackupForm { } }
+    }
+}
+
+// ---------------- Arcade prizes (L3-16) ----------------
+
+component PrizesMain inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Arcade prizes"; note: root.narrow ? "" : "Weekly prizes on the arcade boards, for the whole cluster"; refresh => { SettingsData.load(5); } }
+        StateLine { state: SettingsData.prizes-state; empty: false; empty-text: ""; }
+        if SettingsData.prizes-state.phase == 2: Problems { message: SettingsData.prizes-problems; }
+        if SettingsData.prizes-state.phase == 2: HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            HButton {
+                icon: Glyph.save;
+                primary: true;
+                label: "Save prizes";
+                accessible-name: "Save prize settings";
+                enabled: !SettingsData.prizes-busy;
+                clicked => { SettingsData.save-prizes(); }
+            }
+            if SettingsData.prizes-chip != "": VerticalLayout {
+                alignment: center;
+                Chip { label: SettingsData.prizes-chip; tone: SettingsData.prizes-chip-tone; }
+            }
+        }
+        if SettingsData.prizes-state.phase == 2: HSwitch {
+            label: "Weekly prizes";
+            note: "Off by default. When on, the top places on each board are paid in play tokens as the week closes.";
+            on <=> SettingsData.prizes-enabled;
+            toggled(v) => { SettingsData.prizes-edited(); }
+        }
+        if SettingsData.prizes-state.phase == 2: Note { text: "A week pays only if prizes are on when it closes. Prizes are play tokens, never cashable."; }
+        if SettingsData.prizes-state.phase == 2: InfoList { rows: SettingsData.prizes-info; narrow: root.narrow; }
+    }
+}
+
+component PrizeBoards inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Boards"; note: ""; show-refresh: false; }
+        Note { text: "Untick a board to leave it out of prizes. The board keeps running and ranking players either way."; }
+        for b[i] in SettingsData.prize-boards: HSwitch {
+            label: b.label;
+            on: b.on;
+            toggled(v) => { SettingsData.prize-board-toggled(i, v); }
+        }
+    }
+}
+
+component PrizesSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if root.narrow: PrizesMain { narrow: true; }
+    if root.narrow && SettingsData.prizes-state.phase == 2: PrizeBoards { narrow: true; }
+    if !root.narrow: HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { horizontal-stretch: 1; alignment: start; PrizesMain { } }
+        VerticalLayout { horizontal-stretch: 1; alignment: start; if SettingsData.prizes-state.phase == 2: PrizeBoards { } }
+    }
+}
+
+export component SettingsPage inherits Rectangle {
+    in property <bool> narrow;
+    VerticalLayout {
+        padding: root.narrow ? 8px : 16px;
+        padding-bottom: 0px;
+        spacing: 10px;
+        Segmented {
+            height: 40px;
+            labels: root.narrow ? ["Kits", "Refresh", "Lobby", "Rules", "Panel", "Prizes", "Backups"] : ["Kits", "Block refresh", "Restart lobby", "Server rules", "Player panel", "Arcade prizes", "Backups"];
+            current <=> SettingsData.section;
+            changed current => { SettingsData.load(self.current); }
+        }
+        Flickable {
+            VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 16px;
+                alignment: start;
+                if SettingsData.section == 0: KitsSection { narrow: root.narrow; }
+                if SettingsData.section == 1: RefreshSection { narrow: root.narrow; }
+                if SettingsData.section == 2: LobbySection { narrow: root.narrow; }
+                if SettingsData.section == 3: RulesSection { narrow: root.narrow; }
+                if SettingsData.section == 4: PanelSection { narrow: root.narrow; }
+                if SettingsData.section == 5: PrizesSection { narrow: root.narrow; }
+                if SettingsData.section == 6: BackupsSection { narrow: root.narrow; }
+            }
+        }
+    }
+    if SettingsData.confirm-text != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        FocusScope {
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    SettingsData.cancel();
+                    return accept;
+                }
+                return reject;
+            }
+            Panel {
+                x: (root.width - self.width) / 2;
+                y: (root.height - self.height) / 2;
+                width: min(root.width - 24px, 480px);
+                height: confirm.preferred-height;
+                background: Theme.panel-solid;
+                accessible-role: groupbox;
+                accessible-label: "Confirm";
+                confirm := VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: Glyph.warning; color: Theme.amber; width: 22px; }
+                        Text { text: SettingsData.confirm-text; font-size: 14px; color: Theme.text; wrap: word-wrap; }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        cancel-button := HButton { max-width: self.min-width; icon: Glyph.close; label: "Cancel"; clicked => { SettingsData.cancel(); } }
+                        HButton {
+                            max-width: self.min-width; primary: true; icon: Glyph.chevron;
+                            label: SettingsData.confirm-label;
+                            accessible-name: "Confirm: " + SettingsData.confirm-label;
+                            clicked => { SettingsData.confirm(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

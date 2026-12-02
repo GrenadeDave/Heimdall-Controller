@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "policies": [
+    {
+      "id": "policy-f19-live-items",
+      "revision": 1,
+      "name": "F20 floating-item schedule",
+      "job": "floating-items",
+      "enabled": true,
+      "batchLimit": 50,
+      "archiveBeforeRemoval": false,
+      "requiredSignals": ["ownership", "power", "presence", "authority"],
+      "requiredZoneProviders": [],
+      "filters": {
+        "ownership": "any",
+        "power": "any",
+        "minBlocks": null,
+        "maxBlocks": null,
+        "minAgeMs": null,
+        "maxIdleMs": null,
+        "minPlayerDistanceM": null,
+        "itemSubtypes": null,
+        "protectZones": false
+      }
+    },
+    {
+      "id": "policy-f19-live-all",
+      "revision": 1,
+      "name": "F20 grid-group schedule",
+      "job": "grid-groups",
+      "enabled": true,
+      "batchLimit": 50,
+      "archiveBeforeRemoval": false,
+      "requiredSignals": ["ownership", "power", "presence", "authority"],
+      "requiredZoneProviders": [],
+      "filters": {
+        "ownership": "any",
+        "power": "any",
+        "minBlocks": null,
+        "maxBlocks": null,
+        "minAgeMs": null,
+        "maxIdleMs": null,
+        "minPlayerDistanceM": null,
+        "itemSubtypes": null,
+        "protectZones": false
+      }
+    },
+    {
+      "id": "policy-f20-backup",
+      "revision": 1,
+      "name": "F20 grid backup schedule",
+      "job": "grid-backup",
+      "enabled": true,
+      "batchLimit": 50,
+      "archiveBeforeRemoval": false,
+      "requiredSignals": ["ownership", "power", "presence", "authority"],
+      "requiredZoneProviders": [],
+      "filters": {
+        "ownership": "any",
+        "power": "any",
+        "minBlocks": null,
+        "maxBlocks": null,
+        "minAgeMs": null,
+        "maxIdleMs": null,
+        "minPlayerDistanceM": null,
+        "itemSubtypes": null,
+        "protectZones": false
+      }
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job-f20-items",
+      "policyId": "policy-f19-live-items",
+      "policyRevision": 1,
+      "kind": "floating-items",
+      "intervalMs": 300000,
+      "firstRunAtUnixMs": 1760200000000,
+      "enabled": true
+    },
+    {
+      "id": "job-f20-grids",
+      "policyId": "policy-f19-live-all",
+      "policyRevision": 1,
+      "kind": "grid-groups",
+      "intervalMs": 1200000,
+      "firstRunAtUnixMs": 1760200000000,
+      "enabled": true
+    },
+    {
+      "id": "job-f20-backup",
+      "policyId": "policy-f20-backup",
+      "policyRevision": 1,
+      "kind": "grid-backup",
+      "intervalMs": 7200000,
+      "firstRunAtUnixMs": 1760200000000,
+      "enabled": true
+    }
+  ]
+}

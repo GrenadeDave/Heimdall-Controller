@@ -1,0 +1,480 @@
+{
+  "inputs": {
+    "attempt": "fedcba9876543210fedcba9876543210",
+    "checkpointSha256": "d1c02045d681d611ad59a3e6df9643ae9bf5d3bec832405efd92a5ba1831c940",
+    "cleanupGeneration": "4",
+    "cluster": "0123456789abcdef0123456789abcdef",
+    "destination": {
+      "node": "beta",
+      "session": "00000000000000000000000000000012",
+      "world": "bbbb0000000000000000000000000008"
+    },
+    "expectedEpoch": "18446744073709551613",
+    "holdReason": "activation-uncertain",
+    "logicalGrid": "ffffffffffffffff0000000000000021",
+    "origin": "alpha",
+    "ownerEpoch": "18446744073709551613",
+    "ownerNode": "alpha",
+    "payloadHex": "63726f73732d6c616e6775616765207061796c6f6164",
+    "payloadSha256": "b88c35a7d73c0c0600d7ee7c830179db61209e487e30e3440c92f0e0fd427bf0",
+    "removedReplica": {
+      "localEntity": "-9007199254740993",
+      "node": "alpha",
+      "session": "00000000000000000000000000000010",
+      "world": "aaaa0000000000000000000000000006"
+    },
+    "saveGeneration": "3",
+    "saveReplica": {
+      "localEntity": "144115188075855873",
+      "node": "beta",
+      "session": "00000000000000000000000000000012",
+      "world": "bbbb0000000000000000000000000008"
+    },
+    "sequence": "18446744073709551614",
+    "source": {
+      "node": "alpha",
+      "session": "00000000000000000000000000000010",
+      "world": "aaaa0000000000000000000000000006"
+    },
+    "sourceLocalEntity": "-9007199254740993",
+    "structuralSha256": "520cdb563bf80b193aab6aad62781a9647c75dbf76748117299c7dac0ae63a87"
+  },
+  "invalid": [
+    {
+      "error": "invalid-field",
+      "field": "proposal.attempt",
+      "name": "short-hex-id",
+      "request": {
+        "command": {
+          "fence": {
+            "proposal": {
+              "attempt": "fedcba98",
+              "cluster": "0123456789abcdef0123456789abcdef",
+              "destination": {
+                "node": "beta",
+                "session": "00000000000000000000000000000012",
+                "world": "bbbb0000000000000000000000000008"
+              },
+              "expectedEpoch": "18446744073709551613",
+              "logicalGrid": "ffffffffffffffff0000000000000021",
+              "origin": "alpha",
+              "sequence": "18446744073709551614",
+              "source": {
+                "node": "alpha",
+                "session": "00000000000000000000000000000010",
+                "world": "aaaa0000000000000000000000000006"
+              },
+              "sourceLocalEntity": "-9007199254740993"
+            }
+          }
+        },
+        "expectedRevision": 2,
+        "requestId": "00000000000000000000000000000003",
+        "schema": "heimdall.transfer-command.v1"
+      }
+    },
+    {
+      "error": "invalid-command",
+      "name": "json-number-id",
+      "request": {
+        "command": {
+          "fence": {
+            "proposal": {
+              "attempt": "fedcba9876543210fedcba9876543210",
+              "cluster": 12345,
+              "destination": {
+                "node": "beta",
+                "session": "00000000000000000000000000000012",
+                "world": "bbbb0000000000000000000000000008"
+              },
+              "expectedEpoch": "18446744073709551613",
+              "logicalGrid": "ffffffffffffffff0000000000000021",
+              "origin": "alpha",
+              "sequence": "18446744073709551614",
+              "source": {
+                "node": "alpha",
+                "session": "00000000000000000000000000000010",
+                "world": "aaaa0000000000000000000000000006"
+              },
+              "sourceLocalEntity": "-9007199254740993"
+            }
+          }
+        },
+        "expectedRevision": 2,
+        "requestId": "00000000000000000000000000000003",
+        "schema": "heimdall.transfer-command.v1"
+      }
+    },
+    {
+      "error": "invalid-field",
+      "field": "proposal.origin",
+      "name": "uppercase-node",
+      "request": {
+        "command": {
+          "fence": {
+            "proposal": {
+              "attempt": "fedcba9876543210fedcba9876543210",
+              "cluster": "0123456789abcdef0123456789abcdef",
+              "destination": {
+                "node": "beta",
+                "session": "00000000000000000000000000000012",
+                "world": "bbbb0000000000000000000000000008"
+              },
+              "expectedEpoch": "18446744073709551613",
+              "logicalGrid": "ffffffffffffffff0000000000000021",
+              "origin": "Alpha",
+              "sequence": "18446744073709551614",
+              "source": {
+                "node": "alpha",
+                "session": "00000000000000000000000000000010",
+                "world": "aaaa0000000000000000000000000006"
+              },
+              "sourceLocalEntity": "-9007199254740993"
+            }
+          }
+        },
+        "expectedRevision": 2,
+        "requestId": "00000000000000000000000000000003",
+        "schema": "heimdall.transfer-command.v1"
+      }
+    },
+    {
+      "error": "invalid-field",
+      "field": "schema",
+      "name": "wrong-schema",
+      "request": {
+        "command": {
+          "fence": {
+            "proposal": {
+              "attempt": "fedcba9876543210fedcba9876543210",
+              "cluster": "0123456789abcdef0123456789abcdef",
+              "destination": {
+                "node": "beta",
+                "session": "00000000000000000000000000000012",
+                "world": "bbbb0000000000000000000000000008"
+              },
+              "expectedEpoch": "18446744073709551613",
+              "logicalGrid": "ffffffffffffffff0000000000000021",
+              "origin": "alpha",
+              "sequence": "18446744073709551614",
+              "source": {
+                "node": "alpha",
+                "session": "00000000000000000000000000000010",
+                "world": "aaaa0000000000000000000000000006"
+              },
+              "sourceLocalEntity": "-9007199254740993"
+            }
+          }
+        },
+        "expectedRevision": 2,
+        "requestId": "00000000000000000000000000000003",
+        "schema": "heimdall.transfer-command.v0"
+      }
+    },
+    {
+      "error": "invalid-field",
+      "field": "staged.payloadSha256",
+      "name": "short-digest",
+      "request": {
+        "command": {
+          "stage": {
+            "payloadHex": "63726f73732d6c616e6775616765207061796c6f6164",
+            "proposal": {
+              "attempt": "fedcba9876543210fedcba9876543210",
+              "cluster": "0123456789abcdef0123456789abcdef",
+              "destination": {
+                "node": "beta",
+                "session": "00000000000000000000000000000012",
+                "world": "bbbb0000000000000000000000000008"
+              },
+              "expectedEpoch": "18446744073709551613",
+              "logicalGrid": "ffffffffffffffff0000000000000021",
+              "origin": "alpha",
+              "sequence": "18446744073709551614",
+              "source": {
+                "node": "alpha",
+                "session": "00000000000000000000000000000010",
+                "world": "aaaa0000000000000000000000000006"
+              },
+              "sourceLocalEntity": "-9007199254740993"
+            },
+            "staged": {
+              "payloadSha256": "00",
+              "structuralSha256": "520cdb563bf80b193aab6aad62781a9647c75dbf76748117299c7dac0ae63a87"
+            }
+          }
+        },
+        "expectedRevision": 3,
+        "requestId": "00000000000000000000000000000004",
+        "schema": "heimdall.transfer-command.v1"
+      }
+    }
+  ],
+  "requests": {
+    "acknowledge": {
+      "command": {
+        "acknowledge": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          },
+          "receipt": {
+            "payloadSha256": "b88c35a7d73c0c0600d7ee7c830179db61209e487e30e3440c92f0e0fd427bf0",
+            "replica": {
+              "localEntity": "144115188075855873",
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "saveGeneration": "3",
+            "structuralSha256": "520cdb563bf80b193aab6aad62781a9647c75dbf76748117299c7dac0ae63a87"
+          }
+        }
+      },
+      "expectedRevision": 6,
+      "requestId": "00000000000000000000000000000008",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "activate": {
+      "command": {
+        "activate": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          }
+        }
+      },
+      "expectedRevision": 5,
+      "requestId": "00000000000000000000000000000006",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "fence": {
+      "command": {
+        "fence": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          }
+        }
+      },
+      "expectedRevision": 2,
+      "requestId": "00000000000000000000000000000003",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "grant": {
+      "command": {
+        "grant": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          }
+        }
+      },
+      "expectedRevision": 4,
+      "requestId": "00000000000000000000000000000005",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "hold": {
+      "command": {
+        "hold": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          },
+          "reason": "activation-uncertain"
+        }
+      },
+      "expectedRevision": 6,
+      "requestId": "00000000000000000000000000000007",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "propose": {
+      "command": {
+        "propose": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          }
+        }
+      },
+      "expectedRevision": 1,
+      "requestId": "00000000000000000000000000000002",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "register": {
+      "command": {
+        "register": {
+          "owner": {
+            "epoch": "18446744073709551613",
+            "node": "alpha"
+          }
+        }
+      },
+      "expectedRevision": 0,
+      "requestId": "00000000000000000000000000000001",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "retire": {
+      "command": {
+        "retire": {
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          },
+          "receipt": {
+            "checkpointSha256": "d1c02045d681d611ad59a3e6df9643ae9bf5d3bec832405efd92a5ba1831c940",
+            "removed": {
+              "localEntity": "-9007199254740993",
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "saveGeneration": "4"
+          }
+        }
+      },
+      "expectedRevision": 7,
+      "requestId": "00000000000000000000000000000009",
+      "schema": "heimdall.transfer-command.v1"
+    },
+    "stage": {
+      "command": {
+        "stage": {
+          "payloadHex": "63726f73732d6c616e6775616765207061796c6f6164",
+          "proposal": {
+            "attempt": "fedcba9876543210fedcba9876543210",
+            "cluster": "0123456789abcdef0123456789abcdef",
+            "destination": {
+              "node": "beta",
+              "session": "00000000000000000000000000000012",
+              "world": "bbbb0000000000000000000000000008"
+            },
+            "expectedEpoch": "18446744073709551613",
+            "logicalGrid": "ffffffffffffffff0000000000000021",
+            "origin": "alpha",
+            "sequence": "18446744073709551614",
+            "source": {
+              "node": "alpha",
+              "session": "00000000000000000000000000000010",
+              "world": "aaaa0000000000000000000000000006"
+            },
+            "sourceLocalEntity": "-9007199254740993"
+          },
+          "staged": {
+            "payloadSha256": "b88c35a7d73c0c0600d7ee7c830179db61209e487e30e3440c92f0e0fd427bf0",
+            "structuralSha256": "520cdb563bf80b193aab6aad62781a9647c75dbf76748117299c7dac0ae63a87"
+          }
+        }
+      },
+      "expectedRevision": 3,
+      "requestId": "00000000000000000000000000000004",
+      "schema": "heimdall.transfer-command.v1"
+    }
+  },
+  "schema": "heimdall.transfer-command.fixture.v1"
+}

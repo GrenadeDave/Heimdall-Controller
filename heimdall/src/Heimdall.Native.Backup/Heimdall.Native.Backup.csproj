@@ -1,0 +1,94 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Grid backup plugin for a  Keen dedicated server (-plugin).
+       SharedMode=dll (default): references Heimdall.Native.Shared.dll, which must land
+       beside this assembly in the staged plugin folder.
+       SharedMode=source: compiles the Shared sources in (fallback if Keen's plugin
+       loader cannot resolve the sibling assembly). -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Backup</AssemblyName>
+    <RootNamespace>Heimdall.Native.Backup</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+    <SharedMode Condition="'$(SharedMode)' == ''">dll</SharedMode>
+    <!-- L2-12 block refresh patches MyCubeGrid with HarmonyLib. heimdall/reference is gitignored
+         and exists only in the main checkout; 0Harmony.dll must land beside the plugin
+         (the supervisor stages it when commands, fence or spawn run on the instance; L4 is asked to add it to backup's own list). Without it the refresh reports
+         "refresh-start patch=refused:..." and the rest of the plugin still works. -->
+    <HarmonyReference Condition="'$(HarmonyReference)' == ''">$(MSBuildThisFileDirectory)..\..\reference\0Harmony.dll</HarmonyReference>
+    <DefineConstants Condition="'$(SharedMode)' == 'source'">$(DefineConstants);SHARED_SOURCE</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(SharedMode)' == 'dll'">
+    <ProjectReference Include="..\Heimdall.Native.Shared\Heimdall.Native.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(SharedMode)' == 'source'">
+    <!-- Explicit list: a glob would also pick up Shared's generated obj/ files. -->
+    <Compile Include="..\Heimdall.Native.Shared\GridShape.cs" Link="Shared\GridShape.cs" />
+    <Compile Include="..\Heimdall.Native.Shared\GridFingerprint.cs" Link="Shared\GridFingerprint.cs" />
+    <Compile Include="..\Heimdall.Native.Shared\LegacyRecipes.cs" Link="Shared\LegacyRecipes.cs" />
+    <Compile Include="..\Heimdall.Native.Shared\PayloadCodec.cs" Link="Shared\PayloadCodec.cs" />
+    <Compile Include="..\Heimdall.Native.Shared\SpawnBudget.cs" Link="Shared\SpawnBudget.cs" />
+    <Compile Include="..\Heimdall.Native.Shared\Engine\EngineGridReader.cs" Link="Shared\Engine\EngineGridReader.cs" />
+    <!-- L1's save-durability contract. In dll mode it comes from Heimdall.Native.Shared.dll. -->
+    <Compile Include="..\Heimdall.Native.Shared\Engine\SaveEvidence.cs" Link="Shared\Engine\SaveEvidence.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The F18 observation contract and its writer, shared verbatim with Probe so the
+         Rust preview parses exactly the shape it already validates. -->
+    <Compile Include="..\Heimdall.Native.Probe\CleanupObservationContract.cs" Link="Probe\CleanupObservationContract.cs" />
+    <!-- L1's bridge channel (node credential and client), compiled from source as Commands does. -->
+    <Compile Include="..\Heimdall.Native.Destination\StagingFiles.cs" Link="Bridge\StagingFiles.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\ActivationGrant.cs" Link="Bridge\ActivationGrant.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\TransferWire.cs" Link="Bridge\TransferWire.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeCredential.cs" Link="Bridge\BridgeCredential.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeClient.cs" Link="Bridge\BridgeClient.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyReference)</HintPath>
+    </Reference>
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(EngineRoot)\VRage.Math.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- MyModel.HavokCollisionShapes (pre-warm reports models loaded without them). -->
+    <Reference Include="HavokWrapper">
+      <HintPath>$(EngineRoot)\HavokWrapper.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders">
+      <HintPath>$(EngineRoot)\SpaceEngineers.ObjectBuilders.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

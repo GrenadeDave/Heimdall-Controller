@@ -1,0 +1,72 @@
+{
+  "schema": "heimdall.grid-fingerprint.fixture/1",
+  "fixtureMode": true,
+  "note": "Authored group, not captured from Keen. Shape mirrors what EngineGridReader produces: a ship with a rotor-mounted subgrid, a connector docked to a grid outside the group, cargo, a reactor (volatile inventory) and a damaged block. 'twins' has two identical subgrids on two rotors to exercise member-order tie breaking. Entity ids are arbitrary engine-style values; the test remaps all of them.",
+  "expected": {
+    "fingerprintVersion": 1,
+    "shipIdentity": "09ba5962a5742474adfb6684d585d259c8979b75a7ab1a338aead5d3aa1fd941",
+    "shipStructure": "7e09fda177f324b23235fa4f73b057031cc8a14ca57cd75161c896078c78ab9d",
+    "twinsStructure": "2b5200200e8d2d0e83c4420f9c3b32846a9128c7ff9f260333456bdd8b441c89"
+  },
+  "ship": {
+    "logicalGroupId": "grp-7f3c0a9e",
+    "grids": [
+      {
+        "logicalId": "grid-ship-01", "id": 144115188075855001, "size": "Large", "static": false, "name": "Prospector",
+        "pos": [12500.25, -3400.5, 88000.125], "fwd": [0, 0, -1], "up": [0, 1, 0],
+        "blocks": [
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeBlockArmorBlock", "min": [0, 0, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1] },
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeBlockArmorBlock", "min": [1, 0, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1] },
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeHeavyBlockArmorBlock", "min": [2, 0, 0], "o": [0, 2], "hsv": [0.575, 0.2, -0.1], "skin": "Weldless_Armor", "owner": "steam:76561190000000001", "int": [0.75, 1] },
+          { "id": 144115188075855101, "type": "MyObjectBuilder_Cockpit", "sub": "LargeBlockCockpitSeat", "min": [0, 1, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "share": "Faction", "int": [1, 1] },
+          { "id": 144115188075855102, "type": "MyObjectBuilder_CargoContainer", "sub": "LargeBlockSmallContainer", "min": [1, 1, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "share": "Faction", "int": [1, 1],
+            "inv": [ [0, [ ["MyObjectBuilder_Ore", "Iron", 3000000000], ["MyObjectBuilder_Component", "SteelPlate", 120000000], ["MyObjectBuilder_Ore", "Iron", 2000000000] ] ] ] },
+          { "id": 144115188075855103, "type": "MyObjectBuilder_Reactor", "sub": "LargeBlockSmallGenerator", "min": [2, 1, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1],
+            "inv": [ [0, [ ["MyObjectBuilder_Ingot", "Uranium", 1500000] ] ] ] },
+          { "id": 144115188075855104, "type": "MyObjectBuilder_MotorStator", "sub": "LargeStator", "min": [0, 2, 0], "o": [4, 0], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1], "refs": [ ["top", 144115188075855201] ] },
+          { "id": 144115188075855105, "type": "MyObjectBuilder_ShipConnector", "sub": "Connector", "min": [1, 2, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1], "refs": [ ["connector", 144115188075899999] ] },
+          { "id": 144115188075855106, "type": "MyObjectBuilder_InteriorLight", "sub": "SmallLight", "min": [2, 2, 0], "o": [0, 2], "hsv": [0.1, 0.5, 0.3], "owner": "id:144115188075800042", "int": [1, 0.5] }
+        ]
+      },
+      {
+        "logicalId": "grid-ship-02", "id": 144115188075855002, "size": "Large", "static": false, "name": "Prospector Arm",
+        "pos": [12500.25, -3393.0, 88000.125], "fwd": [0, 0, -1], "up": [0, 1, 0],
+        "blocks": [
+          { "id": 144115188075855201, "type": "MyObjectBuilder_MotorRotor", "sub": "LargeRotor", "min": [0, 0, 0], "o": [4, 0], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1], "refs": [ ["base", 144115188075855104] ] },
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeBlockArmorBlock", "min": [0, 1, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1] },
+          { "id": 144115188075855202, "type": "MyObjectBuilder_InteriorLight", "sub": "SmallLight", "min": [0, 2, 0], "o": [0, 2], "hsv": [0.0, -0.8, 0.55], "owner": "steam:76561190000000001", "int": [1, 1] }
+        ]
+      }
+    ]
+  },
+  "twins": {
+    "logicalGroupId": "grp-twins",
+    "grids": [
+      {
+        "logicalId": "grid-twins-base", "id": 300, "size": "Large", "static": true, "name": "Hub",
+        "pos": [0, 0, 0], "fwd": [0, 0, -1], "up": [0, 1, 0],
+        "blocks": [
+          { "id": 301, "type": "MyObjectBuilder_MotorStator", "sub": "LargeStator", "min": [0, 0, 0], "o": [4, 0], "owner": "nobody", "int": [1, 1], "refs": [ ["top", 401] ] },
+          { "id": 302, "type": "MyObjectBuilder_MotorStator", "sub": "LargeStator", "min": [5, 0, 0], "o": [4, 0], "owner": "nobody", "int": [1, 1], "refs": [ ["top", 501] ] },
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeBlockArmorBlock", "min": [1, 0, 0], "o": [0, 2], "owner": "nobody", "int": [1, 1] }
+        ]
+      },
+      {
+        "logicalId": "grid-twins-a", "id": 400, "size": "Large", "static": false, "name": "Blade",
+        "pos": [0, 5, 0], "fwd": [0, 0, -1], "up": [0, 1, 0],
+        "blocks": [
+          { "id": 401, "type": "MyObjectBuilder_MotorRotor", "sub": "LargeRotor", "min": [0, 0, 0], "o": [4, 0], "owner": "nobody", "int": [1, 1], "refs": [ ["base", 301] ] },
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeBlockArmorBlock", "min": [0, 1, 0], "o": [0, 2], "owner": "nobody", "int": [1, 1] }
+        ]
+      },
+      {
+        "logicalId": "grid-twins-b", "id": 500, "size": "Large", "static": false, "name": "Blade",
+        "pos": [12.5, 5, 0], "fwd": [0, 0, -1], "up": [0, 1, 0],
+        "blocks": [
+          { "id": 501, "type": "MyObjectBuilder_MotorRotor", "sub": "LargeRotor", "min": [0, 0, 0], "o": [4, 0], "owner": "nobody", "int": [1, 1], "refs": [ ["base", 302] ] },
+          { "id": 0, "type": "MyObjectBuilder_CubeBlock", "sub": "LargeBlockArmorBlock", "min": [0, 1, 0], "o": [0, 2], "owner": "nobody", "int": [1, 1] }
+        ]
+      }
+    ]
+  }
+}

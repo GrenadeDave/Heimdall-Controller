@@ -1,0 +1,409 @@
+// Server setup: Server → Universe → Mods → Review.
+// State lives in Rust (`app::setup_flow`); this file only presents it.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip, IconButton } from "controls.slint";
+import { ModItem, SetupData, Thumb } from "setup_data.slint";
+import { ModsStep, BulkDialog } from "mods.slint";
+
+export { ModItem, SetupData }
+
+component HTextField inherits Rectangle {
+    in property <string> label;
+    in property <string> hint;
+    in property <InputType> input-type: InputType.text;
+    in-out property <string> text;
+    callback edited();
+    height: 70px;
+    accessible-role: none;
+    forward-focus: input;
+    VerticalLayout {
+        spacing: 6px;
+        Text { text: root.label; font-size: 13px; color: Theme.text-dim; accessible-role: none; }
+        Rectangle {
+            height: 44px;
+            border-radius: 8px;
+            background: #07131e;
+            border-width: input.has-focus ? 2px : 1px;
+            border-color: input.has-focus ? Theme.focus : Theme.control-border;
+            input := TextInput {
+                x: 12px;
+                width: parent.width - 24px;
+                height: parent.height;
+                vertical-alignment: center;
+                text <=> root.text;
+                input-type: root.input-type;
+                font-size: 15px;
+                color: Theme.text;
+                selection-background-color: #39d0f066;
+                accessible-label: root.label;
+                accessible-description: root.hint;
+                edited => { root.edited(); }
+            }
+        }
+    }
+}
+
+component StepIndicator inherits Rectangle {
+    in property <int> step;
+    in property <bool> narrow;
+    callback go-to(int);
+    height: 44px;
+    accessible-role: tab-list;
+    accessible-label: "Setup steps";
+    if root.narrow: Text {
+        text: "Step " + (root.step + 1) + " of 4 · " + ["Server", "Universe", "Mods", "Review"][root.step];
+        font-size: 15px;
+        font-weight: 600;
+        color: Theme.text;
+        vertical-alignment: center;
+    }
+    if !root.narrow: HorizontalLayout {
+        spacing: 8px;
+        for label[i] in ["Server", "Universe", "Mods", "Review"]: Rectangle {
+            border-radius: 10px;
+            background: i == root.step ? #39d0f026 : i < root.step ? #39d0f00d : #0a1724b0;
+            border-width: 1px;
+            border-color: i == root.step ? Theme.cyan : Theme.panel-border;
+            accessible-role: tab;
+            accessible-label: "Step " + (i + 1) + ": " + label;
+            accessible-item-selected: i == root.step;
+            accessible-action-default => { root.go-to(i); }
+            forward-focus: step-fs;
+            step-fs := FocusScope {
+                enabled: i < root.step;
+                key-pressed(event) => {
+                    if (event.text == Key.Return || event.text == Key.Space) {
+                        root.go-to(i);
+                        return accept;
+                    }
+                    return reject;
+                }
+            }
+            TouchArea {
+                enabled: i < root.step;
+                mouse-cursor: i < root.step ? pointer : default;
+                clicked => { root.go-to(i); }
+            }
+            HorizontalLayout {
+                padding-left: 14px;
+                spacing: 10px;
+                Rectangle {
+                    width: 24px;
+                    Rectangle {
+                        width: 24px;
+                        height: 24px;
+                        border-radius: 12px;
+                        background: i < root.step ? Theme.cyan : transparent;
+                        border-width: 1.5px;
+                        border-color: i <= root.step ? Theme.cyan : Theme.neutral;
+                        Text {
+                            text: i < root.step ? "✓" : (i + 1);
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: i < root.step ? Theme.window : i == root.step ? Theme.cyan : Theme.text-dim;
+                        }
+                    }
+                }
+                Text {
+                    text: label;
+                    font-size: 14px;
+                    font-weight: i == root.step ? 600 : 400;
+                    color: i <= root.step ? Theme.text : Theme.text-dim;
+                    vertical-alignment: center;
+                }
+            }
+            Rectangle {
+                border-radius: 10px;
+                border-width: step-fs.has-focus ? 2px : 0px;
+                border-color: Theme.focus;
+            }
+        }
+    }
+}
+
+component WarningList inherits VerticalLayout {
+    in property <[string]> items;
+    spacing: 6px;
+    for w in root.items: HorizontalLayout {
+        spacing: 8px;
+        accessible-role: text;
+        accessible-label: w;
+        Icon { text: Glyph.warning; color: Theme.amber; font-size: 13px; width: 16px; vertical-alignment: top; }
+        Text { text: w; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; accessible-role: none; }
+    }
+}
+
+component KV inherits HorizontalLayout {
+    in property <string> key;
+    in property <string> value;
+    spacing: 12px;
+    min-height: 30px;
+    accessible-role: text;
+    accessible-label: root.key + ": " + root.value;
+    Text { text: root.key; color: Theme.text-dim; font-size: 13px; width: 120px; vertical-alignment: center; accessible-role: none; }
+    Text { text: root.value; color: Theme.text; font-size: 13px; wrap: word-wrap; vertical-alignment: center; horizontal-stretch: 1; accessible-role: none; }
+}
+
+component ServerStep inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    alignment: start;
+    Text { text: "Name your server and choose the port players connect to."; color: Theme.text-dim; font-size: 14px; wrap: word-wrap; }
+    HorizontalLayout {
+        spacing: 16px;
+        HTextField {
+            label: "Server name";
+            hint: "Shown in the server browser. Up to 80 characters.";
+            text <=> SetupData.server-name;
+            edited => { SetupData.server-edited(); }
+        }
+        if !root.narrow: HTextField {
+            width: 180px;
+            label: "Port (1–65535)";
+            hint: "Game port. 27016 is the Space Engineers default.";
+            input-type: InputType.number;
+            text <=> SetupData.server-port;
+            edited => { SetupData.server-edited(); }
+        }
+    }
+    if root.narrow: HTextField {
+        label: "Port (1–65535)";
+        input-type: InputType.number;
+        text <=> SetupData.server-port;
+        edited => { SetupData.server-edited(); }
+    }
+    Text { text: "These values are saved in the setup plan. They do not start the Controller or change a live server."; color: Theme.text-faint; font-size: 12px; wrap: word-wrap; }
+}
+
+component UniverseStep inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    alignment: start;
+    Text { text: "Every server needs a universe: the worlds, planets and sectors players travel through."; color: Theme.text-dim; font-size: 14px; wrap: word-wrap; }
+    Panel {
+        background: #0b1a28e6;
+        accessible-role: groupbox;
+        accessible-label: "Universe";
+        VerticalLayout {
+            padding: 18px;
+            spacing: 6px;
+            Text { text: SetupData.has-universe ? "Universe" : "No universe yet"; color: Theme.cyan; font-size: 13px; }
+            Text { text: SetupData.universe-title; color: Theme.text; font-size: 22px; font-weight: 600; }
+            Text { text: SetupData.universe-summary; color: Theme.text-dim; font-size: 13px; wrap: word-wrap; }
+            if SetupData.has-universe: KV { key: "Source"; value: SetupData.universe-source; }
+            WarningList { items: SetupData.universe-issues; }
+        }
+    }
+    if !root.narrow: HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        HButton { icon: Glyph.globe; label: "Use starter universe"; primary: !SetupData.has-universe; clicked => { SetupData.use-starter(); } }
+        HButton { icon: Glyph.open; label: "Open universe plan…"; clicked => { SetupData.open-universe(); } }
+        HButton { icon: Glyph.edit; label: "Edit in Universe editor"; enabled: SetupData.has-universe; clicked => { SetupData.edit-universe(); } }
+    }
+    if root.narrow: VerticalLayout {
+        spacing: 8px;
+        HButton { icon: Glyph.globe; label: "Use starter universe"; primary: !SetupData.has-universe; clicked => { SetupData.use-starter(); } }
+        HButton { icon: Glyph.open; label: "Open universe plan…"; clicked => { SetupData.open-universe(); } }
+    }
+}
+
+component ReviewStep inherits Flickable {
+    in property <bool> narrow;
+    VerticalLayout {
+        spacing: 14px;
+        alignment: start;
+        Panel {
+            background: #0b1a28e6;
+            accessible-role: groupbox;
+            accessible-label: "Plan summary";
+            VerticalLayout {
+                padding: 18px;
+                spacing: 2px;
+                Text { text: "Plan summary"; color: Theme.cyan; font-size: 13px; }
+                KV { key: "Server"; value: SetupData.server-name + " · port " + SetupData.server-port; }
+                KV { key: "Universe"; value: SetupData.universe-title + " · " + SetupData.universe-summary; }
+                KV { key: "Mod folder"; value: SetupData.folder; }
+                KV { key: "Last export"; value: SetupData.exported; }
+            }
+        }
+        Panel {
+            background: #0b1a28e6;
+            accessible-role: groupbox;
+            accessible-label: "Load order";
+            VerticalLayout {
+                padding: 18px;
+                spacing: 4px;
+                Text { text: "Load order · " + SetupData.order.length + (SetupData.order.length == 1 ? " mod" : " mods"); color: Theme.cyan; font-size: 13px; }
+                if SetupData.order.length == 0: Text { text: "No mods selected. The exported load order will be empty."; color: Theme.text-dim; font-size: 13px; wrap: word-wrap; }
+                for m in SetupData.order: HorizontalLayout {
+                    spacing: 12px;
+                    height: 52px;
+                    accessible-role: text;
+                    accessible-label: m.priority + ". " + m.name + (m.missing ? ", missing" : "");
+                    Text { text: m.priority + "."; width: 28px; color: Theme.cyan; font-size: 15px; font-weight: 600; vertical-alignment: center; accessible-role: none; }
+                    VerticalLayout { alignment: center; width: 36px; Thumb { item: m; width: 36px; height: 36px; } }
+                    Text { text: m.name; color: Theme.text; font-size: 14px; vertical-alignment: center; overflow: elide; accessible-role: none; }
+                    if m.missing: VerticalLayout { alignment: center; Chip { label: "Missing"; tone: 3; } }
+                }
+            }
+        }
+        if SetupData.warnings.length > 0: Panel {
+            background: #0b1a28e6;
+            accessible-role: groupbox;
+            accessible-label: "Things to check";
+            VerticalLayout {
+                padding: 18px;
+                spacing: 8px;
+                Text { text: "Things to check"; color: Theme.amber; font-size: 13px; }
+                WarningList { items: SetupData.warnings; }
+            }
+        }
+    }
+}
+
+component Notice inherits Rectangle {
+    in property <bool> one-line;
+    min-height: root.one-line ? 18px : notice-text.preferred-height;
+    accessible-role: text;
+    accessible-label: SetupData.notice;
+    HorizontalLayout {
+        spacing: 8px;
+        Rectangle {
+            width: 8px;
+            Rectangle { width: 8px; height: 8px; border-radius: 4px; background: Theme.tone-color(SetupData.notice-tone); }
+        }
+        notice-text := Text { text: SetupData.notice; font-size: root.one-line ? 12px : 13px; color: Theme.text-dim; wrap: root.one-line ? no-wrap : word-wrap; overflow: elide; vertical-alignment: center; accessible-role: none; }
+    }
+}
+
+export component SetupPage inherits Rectangle {
+    in property <bool> narrow;
+    // Short windows (e.g. 200 % scale on a 1080p screen) get the compact
+    // controls so the step content never runs under the footer.
+    property <bool> short: root.height < 560px;
+    property <bool> tight: root.narrow || root.short;
+    accessible-role: groupbox;
+    accessible-label: "Server setup";
+    VerticalLayout {
+        padding: root.narrow ? 12px : 24px;
+        padding-bottom: 12px;
+        spacing: 14px;
+        if root.narrow: HorizontalLayout {
+            spacing: 8px;
+            height: 40px;
+            Text {
+                text: "Setup · step " + (SetupData.step + 1) + " of 4 · " + ["Server", "Universe", "Mods", "Review"][SetupData.step];
+                font-size: 16px;
+                font-weight: 600;
+                color: Theme.text;
+                vertical-alignment: center;
+                overflow: elide;
+            }
+            IconButton { icon: Glyph.open; label: "Open setup plan"; clicked => { SetupData.open-plan(); } }
+        }
+        if !root.narrow: HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                alignment: center;
+                Text { text: "Server setup"; font-size: root.narrow ? 20px : 24px; font-weight: 600; color: Theme.text; }
+                if root.short: Text {
+                    text: "Step " + (SetupData.step + 1) + " of 4 · " + ["Server", "Universe", "Mods", "Review"][SetupData.step];
+                    font-size: 13px;
+                    color: Theme.cyan;
+                }
+                if !root.tight: Text { text: "Plan a new server in four steps. Nothing changes on a live server until you deploy."; font-size: 13px; color: Theme.text-dim; }
+            }
+            HButton {
+                max-width: self.min-width;
+                icon: Glyph.open;
+                label: root.narrow ? "Open…" : "Open setup plan…";
+                description: "Open a setup plan you exported earlier";
+                clicked => { SetupData.open-plan(); }
+            }
+        }
+        if !root.short && !root.narrow: StepIndicator {
+            step: SetupData.step;
+            narrow: root.narrow;
+            go-to(i) => { SetupData.go-to(i); }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            if SetupData.step == 0: Flickable {
+                ServerStep { width: parent.width; narrow: root.narrow; }
+            }
+            if SetupData.step == 1: Flickable {
+                UniverseStep { width: parent.width; narrow: root.narrow; }
+            }
+            if SetupData.step == 2: ModsStep { narrow: root.tight; short: root.short; }
+            if SetupData.step == 3: ReviewStep { narrow: root.narrow; }
+        }
+        // Notice + Back / Next (stacked on narrow windows)
+        if !root.narrow: HorizontalLayout {
+            spacing: 10px;
+            min-height: 48px;
+            Notice { horizontal-stretch: 1; }
+            if SetupData.step > 0: HButton {
+                max-width: self.min-width;
+                icon: Glyph.back;
+                label: "Back";
+                clicked => { SetupData.back(); }
+            }
+            HButton {
+                max-width: self.min-width;
+                icon: SetupData.step == 3 ? Glyph.save : Glyph.forward;
+                label: SetupData.step == 3 ? "Export setup plan…" : "Next";
+                primary: true;
+                clicked => { SetupData.next(); }
+            }
+        }
+        if root.narrow: VerticalLayout {
+            spacing: 6px;
+            Notice { one-line: true; }
+            HorizontalLayout {
+                spacing: 8px;
+                if SetupData.step > 0: HButton {
+                    icon: Glyph.back;
+                    label: "Back";
+                    clicked => { SetupData.back(); }
+                }
+                HButton {
+                    icon: SetupData.step == 3 ? Glyph.save : Glyph.forward;
+                    label: SetupData.step == 3 ? "Export…" : "Next";
+                    primary: true;
+                    horizontal-stretch: 1;
+                    clicked => { SetupData.next(); }
+                }
+            }
+        }
+    }
+
+    // Undo for the last removal (auto-hides after a few seconds).
+    if SetupData.undo-text != "": Rectangle {
+        x: (root.width - self.width) / 2;
+        y: root.height - self.height - 70px;
+        width: min(root.width - 24px, undo-row.preferred-width + 24px);
+        height: 48px;
+        border-radius: 10px;
+        background: #0e2232f2;
+        border-width: 1px;
+        border-color: Theme.control-border-hover;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #000000a0;
+        accessible-role: groupbox;
+        accessible-label: SetupData.undo-text;
+        undo-row := HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 6px;
+            spacing: 12px;
+            Text { text: SetupData.undo-text; color: Theme.text; font-size: 13px; vertical-alignment: center; overflow: elide; }
+            VerticalLayout {
+                alignment: center;
+                HButton { height: 36px; max-width: self.min-width; icon: Glyph.back; label: "Undo"; font-size: 13px; clicked => { SetupData.undo(); } }
+            }
+        }
+    }
+    if SetupData.bulk-open: BulkDialog { }
+}

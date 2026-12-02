@@ -1,0 +1,243 @@
+// L6-03: "Create cluster from this world". An overlay on the Universe editor
+// for an imported world: split preview per server, straddler decisions,
+// Create (archive-first split into the servers Heimdall manages) and Undo.
+// Logic: src/slint_migrate.rs and heimdall-migrate's `cluster` module.
+import { Theme, Glyph } from "theme.slint";
+import { Panel, HButton, HSelect } from "controls.slint";
+
+export struct MgNode {
+    node: string,          // the plan's owner name
+    choice: string,        // the server chosen for it, or "Choose a server…"
+    detail: string,        // "2 sectors · 2 groups · 4238 blocks"
+    ok: bool,              // the owner is one of your servers
+}
+
+export struct MgStraddler {
+    key: string,
+    name: string,          // "Big Blue"
+    anchor: string,        // the sector its centre is in
+    title: string,         // "Big Blue · 1496 blocks"
+    detail: string,        // "anchor in space, crosses sector-earthlike"
+    choice: string,        // "Undecided", "Assign to …" or "Keep in General"
+    options: [string],
+}
+
+export global MigrateData {
+    // A world was imported in this session, so its split can be made.
+    in property <bool> available;
+    in-out property <bool> open;
+    in property <string> summary;
+    in property <bool> balanced;
+    in property <bool> ready;
+    in property <bool> busy;
+    in property <string> progress;
+    in property <string> result;
+    in property <int> result-tone;    // 0 plain, 1 good, 2 amber, 3 bad
+    in property <[MgNode]> nodes;
+    in property <[string]> servers;   // choices for a plan node
+    in property <[MgStraddler]> straddlers;
+    in property <[string]> blockers;
+    in property <bool> can-undo;
+    in property <string> undo-text;   // "Undo 20261129-230000 (alpha, beta)"
+    in property <string> confirm-text;
+    in property <string> confirm-label;
+    callback open-panel();
+    callback import-world();
+    callback close-panel();
+    callback refresh();
+    callback map-owner(string, string);
+    callback decide(string, string);
+    callback create-ask();
+    callback undo-ask();
+    callback confirm();
+    callback cancel();
+}
+
+component Heading inherits Text {
+    font-size: 14px;
+    font-weight: 600;
+    color: Theme.text;
+}
+
+export component MigrateOverlay inherits Rectangle {
+    in property <bool> narrow;
+    background: #02060bcc;
+    TouchArea { }
+    FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape && !MigrateData.busy) {
+                if (MigrateData.confirm-text != "") { MigrateData.cancel(); } else { MigrateData.close-panel(); }
+                return accept;
+            }
+            return reject;
+        }
+        Panel {
+            x: (root.width - self.width) / 2;
+            y: root.narrow ? 6px : 24px;
+            width: min(root.width - (root.narrow ? 12px : 48px), 820px);
+            height: root.height - (root.narrow ? 12px : 48px);
+            background: Theme.panel-solid;
+            accessible-role: groupbox;
+            accessible-label: "Create cluster from this world";
+            VerticalLayout {
+                padding: root.narrow ? 12px : 20px;
+                spacing: 10px;
+                HorizontalLayout {
+                    spacing: 8px;
+                    Text { text: "Create cluster from this world"; font-size: root.narrow ? 16px : 20px; font-weight: 600; color: Theme.text; vertical-alignment: center; overflow: elide; }
+                    HButton { icon-only: true; max-width: 64px; icon: Glyph.refresh; label: "Refresh"; accessible-name: "Refresh the split preview"; enabled: !MigrateData.busy; clicked => { MigrateData.refresh(); } }
+                    HButton { icon-only: true; max-width: 64px; icon: Glyph.close; label: "Close"; accessible-name: "Close the cluster panel"; enabled: !MigrateData.busy; clicked => { MigrateData.close-panel(); } }
+                }
+                Text { text: MigrateData.summary; font-size: 13px; wrap: word-wrap; color: MigrateData.balanced ? Theme.good : Theme.amber; accessible-role: text; accessible-label: MigrateData.summary; }
+                Flickable {
+                    vertical-stretch: 1;
+                    VerticalLayout {
+                        alignment: start;
+                        spacing: 8px;
+                        Heading { text: "Servers"; }
+                        Text { text: "Pick which of your servers runs each part of the plan. Each server's current world is kept for Undo."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                        if MigrateData.nodes.length == 0: Text { text: MigrateData.available ? "Nothing to show yet: the split appears here once the world has been read." : "Nothing to show yet: import a world to see how it splits across your servers."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                        for item in MigrateData.nodes: HorizontalLayout {
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: center;
+                                horizontal-stretch: 1;
+                                Text { text: item.node; font-size: 14px; color: item.ok ? Theme.text : Theme.amber; overflow: elide; }
+                                Text { text: item.detail; font-size: 12px; color: Theme.text-dim; overflow: elide; }
+                            }
+                            HSelect {
+                                width: root.narrow ? 130px : 220px;
+                                label: "Runs on server";
+                                options: MigrateData.servers;
+                                value: item.choice;
+                                changed => { MigrateData.map-owner(item.node, self.value); }
+                            }
+                        }
+                        Heading { text: "Grids on a sector boundary"; }
+                        if MigrateData.straddlers.length == 0 && MigrateData.nodes.length > 0: Text { text: "None: every ship and base lies inside one sector."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                        if MigrateData.straddlers.length > 0: Text { text: "These ships or bases reach across a sector boundary. Choose where each one lives. Create stays off until every one is decided."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                        for item in MigrateData.straddlers: VerticalLayout {
+                            spacing: 6px;
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    horizontal-stretch: 1;
+                                    Text { text: item.title; font-size: 14px; color: item.choice == "Undecided" ? Theme.amber : Theme.text; overflow: elide; }
+                                    Text { text: item.detail; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                                }
+                                HSelect {
+                                    width: root.narrow ? 130px : 220px;
+                                    label: "Decision";
+                                    options: item.options;
+                                    value: item.choice;
+                                    changed => { MigrateData.decide(item.key, self.value); }
+                                }
+                            }
+                            // The two usual answers, one click each (and reachable by screen readers).
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: start;
+                                HButton {
+                                    max-width: self.min-width;
+                                    icon: Glyph.check;
+                                    label: "Assign to " + item.anchor;
+                                    accessible-name: "Assign " + item.name + " to " + item.anchor;
+                                    primary: item.choice == "Undecided";
+                                    enabled: !MigrateData.busy;
+                                    clicked => { MigrateData.decide(item.key, "Assign to " + item.anchor); }
+                                }
+                                HButton {
+                                    max-width: self.min-width;
+                                    icon: Glyph.layers;
+                                    label: "Keep in General";
+                                    accessible-name: "Keep " + item.name + " in General";
+                                    enabled: !MigrateData.busy;
+                                    clicked => { MigrateData.decide(item.key, "Keep in General"); }
+                                }
+                            }
+                        }
+                        if MigrateData.blockers.length > 0: Heading { text: "Before you can create the cluster"; color: Theme.amber; }
+                        for line in MigrateData.blockers: Text { text: "• " + line; font-size: 13px; color: Theme.amber; wrap: word-wrap; accessible-role: text; accessible-label: line; }
+                    }
+                }
+                if MigrateData.progress != "": Text { text: MigrateData.progress; font-size: 13px; color: Theme.cyan; wrap: word-wrap; accessible-role: text; accessible-label: MigrateData.progress; }
+                if MigrateData.result != "": Text {
+                    text: MigrateData.result;
+                    font-size: 13px;
+                    wrap: word-wrap;
+                    color: MigrateData.result-tone == 3 ? Theme.bad : MigrateData.result-tone == 1 ? Theme.good : MigrateData.result-tone == 2 ? Theme.amber : Theme.text-dim;
+                    accessible-role: text;
+                    accessible-label: MigrateData.result;
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    if !MigrateData.available: HButton {
+                        max-width: self.min-width;
+                        icon: Glyph.open;
+                        label: root.narrow ? "Import" : "Import existing world…";
+                        icon-only: root.narrow;
+                        accessible-name: "Import a world to split";
+                        enabled: !MigrateData.busy;
+                        clicked => { MigrateData.import-world(); }
+                    }
+                    if MigrateData.can-undo: HButton {
+                        max-width: self.min-width;
+                        icon: Glyph.undo;
+                        label: root.narrow ? "Undo" : "Undo last migration";
+                        icon-only: root.narrow;
+                        description: MigrateData.undo-text;
+                        enabled: !MigrateData.busy;
+                        clicked => { MigrateData.undo-ask(); }
+                    }
+                    HButton {
+                        max-width: self.min-width;
+                        icon: Glyph.transfer;
+                        label: root.narrow ? "Create" : "Create cluster from this world";
+                        icon-only: root.narrow;
+                        accessible-name: "Create cluster from this world";
+                        description: MigrateData.ready ? "Split the world into your servers, archive first" : "Not ready: see the list above";
+                        primary: MigrateData.ready;
+                        enabled: MigrateData.ready && !MigrateData.busy;
+                        clicked => { MigrateData.create-ask(); }
+                    }
+                }
+            }
+        }
+    }
+    if MigrateData.confirm-text != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        FocusScope {
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    MigrateData.cancel();
+                    return accept;
+                }
+                return reject;
+            }
+            Panel {
+                x: (root.width - self.width) / 2;
+                y: (root.height - self.height) / 2;
+                width: min(root.width - 24px, 480px);
+                height: confirm.preferred-height;
+                background: Theme.panel-solid;
+                accessible-role: groupbox;
+                accessible-label: "Confirm";
+                confirm := VerticalLayout {
+                    padding: 20px;
+                    spacing: 12px;
+                    Text { text: MigrateData.confirm-text; font-size: 14px; color: Theme.text; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        cancel-button := HButton { max-width: self.min-width; icon: Glyph.close; label: "Cancel"; clicked => { MigrateData.cancel(); } }
+                        HButton { max-width: self.min-width; icon: Glyph.check; label: MigrateData.confirm-label; accessible-name: "Confirm: " + MigrateData.confirm-label; primary: true; clicked => { MigrateData.confirm(); } }
+                    }
+                }
+            }
+        }
+    }
+}

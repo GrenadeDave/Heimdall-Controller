@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "protocol": 1,
+  "valid": [
+    {
+      "name": "hello",
+      "type": "Hello",
+      "hex": "48524d4e01010000050000000701000000",
+      "fields": {
+        "NodeId": 7,
+        "ProtocolVersion": 1
+      }
+    },
+    {
+      "name": "prepare",
+      "type": "TransferPrepare",
+      "hex": "48524d4e010a0000750000000900000000000000071108070605040302010e000000476f6c64656e20666978747572659411000000000000170000000200000000000000ffffffffffffffff00000000008031c0000000000000c03f000000002094c140010000000e000000666978747572652d6f70617175650300000000ff2a",
+      "fields": {
+        "TransferId": "9",
+        "FromNode": 7,
+        "ToNode": 17,
+        "Grid": {
+          "EntityId": "72623859790382856",
+          "Name": "Golden fixture",
+          "Mass": "4500",
+          "Epoch": 23,
+          "Revision": "2",
+          "OwnerSteamId": "18446744073709551615",
+          "X": -17.5,
+          "Y": 0.125,
+          "Z": 9000.25,
+          "BlockCount": 1,
+          "Payload": {
+            "Codec": "fixture-opaque",
+            "Bytes": "00ff2a"
+          }
+        }
+      }
+    },
+    {
+      "name": "accept",
+      "type": "TransferAccept",
+      "hex": "48524d4e010b00000e0000000807060504030201071117000000",
+      "fields": {
+        "TransferId": "72623859790382856",
+        "FromNode": 7,
+        "ToNode": 17,
+        "GrantedEpoch": 23
+      }
+    },
+    {
+      "name": "rejectUtf8",
+      "type": "TransferReject",
+      "hex": "48524d4e010c00001300000093ffffffffffffff110705000000436166c3a9",
+      "fields": {
+        "TransferId": "-109",
+        "FromNode": 17,
+        "ToNode": 7,
+        "Reason": "Café"
+      }
+    },
+    {
+      "name": "commit",
+      "type": "TransferCommit",
+      "hex": "48524d4e010d00001600000009000000000000000711f3ffffffffffffff17000000",
+      "fields": {
+        "TransferId": "9",
+        "FromNode": 7,
+        "ToNode": 17,
+        "Checksum": "-13",
+        "Epoch": 23
+      }
+    },
+    {
+      "name": "ack",
+      "type": "TransferAck",
+      "hex": "48524d4e010e00000f000000090000000000000011070100000000",
+      "fields": {
+        "TransferId": "9",
+        "FromNode": 17,
+        "ToNode": 7,
+        "Ok": true,
+        "Reason": ""
+      }
+    },
+    {
+      "name": "abort",
+      "type": "TransferAbort",
+      "hex": "48524d4e010f00000e0000000900000000000000071100000000",
+      "fields": {
+        "TransferId": "9",
+        "FromNode": 7,
+        "ToNode": 17,
+        "Reason": ""
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "name": "truncated",
+      "hex": "48524d4e010100000500000007010000",
+      "referenceError": "frame length mismatch: declared 5, available 4"
+    },
+    {
+      "name": "magic",
+      "hex": "00524d4e01010000050000000701000000",
+      "referenceError": "bad magic"
+    },
+    {
+      "name": "version",
+      "hex": "48524d4e02010000050000000701000000",
+      "referenceError": "unsupported version: 2"
+    },
+    {
+      "name": "type",
+      "hex": "48524d4e01ff0000050000000701000000",
+      "referenceError": "unhandled message type: 255"
+    },
+    {
+      "name": "flags",
+      "hex": "48524d4e01010100050000000701000000",
+      "referenceError": "unsupported frame flags"
+    },
+    {
+      "name": "oversize",
+      "hex": "48524d4e01010000010080000701000000",
+      "referenceError": "illegal payload length: 8388609"
+    },
+    {
+      "name": "trailing",
+      "hex": "48524d4e0101000006000000070100000000",
+      "referenceError": "trailing message bytes: 1"
+    }
+  ]
+}

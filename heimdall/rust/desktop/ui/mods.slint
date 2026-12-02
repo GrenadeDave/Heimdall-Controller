@@ -1,0 +1,688 @@
+// Mods step: search / add by Workshop ID or URL, available mods, and the
+// load order (priority 1 = highest; it wins when two mods change the same thing).
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip, IconButton } from "controls.slint";
+import { ModItem, SetupData, Thumb } from "setup_data.slint";
+
+// Monospace, copyable Workshop ID with its own copy button.
+component IdTag inherits HorizontalLayout {
+    in property <string> id;
+    spacing: 2px;
+    if root.id != "": Rectangle {
+        border-radius: 4px;
+        background: #ffffff0d;
+        width: id-text.preferred-width + 12px;
+        height: 20px;
+        y: 4px;
+        id-text := Text {
+            text: root.id;
+            font-family: "Consolas";
+            font-size: 12px;
+            color: Theme.text;
+            accessible-role: text;
+            accessible-label: "Workshop ID " + root.id;
+        }
+    }
+    if root.id != "": Rectangle {
+        width: 26px;
+        height: 26px;
+        border-radius: 6px;
+        background: copy-ta.has-hover ? Theme.hover : transparent;
+        accessible-role: button;
+        accessible-label: "Copy Workshop ID " + root.id;
+        accessible-action-default => { SetupData.copy-id(root.id); }
+        forward-focus: copy-fs;
+        copy-fs := FocusScope {
+            key-pressed(event) => {
+                if (event.text == Key.Return || event.text == Key.Space) { SetupData.copy-id(root.id); return accept; }
+                return reject;
+            }
+        }
+        copy-ta := TouchArea { mouse-cursor: pointer; clicked => { SetupData.copy-id(root.id); } }
+        Icon { text: "\u{E8C8}"; font-size: 12px; color: Theme.text-dim; }
+        Rectangle { border-radius: 6px; border-width: copy-fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+    }
+    if root.id == "": Text {
+        text: "No Workshop ID";
+        font-size: 11px;
+        color: Theme.text-faint;
+        vertical-alignment: center;
+    }
+}
+
+component SmallAction inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: !root.enabled ? transparent : ta.pressed ? Theme.control-pressed : ta.has-hover ? Theme.control-hover : Theme.control;
+    opacity: root.enabled ? 1 : 0.35;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    forward-focus: fs;
+    fs := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) { root.clicked(); return accept; }
+            return reject;
+        }
+    }
+    ta := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+    Icon { text: root.icon; font-size: 13px; color: Theme.cyan; }
+    Rectangle { border-radius: 8px; border-width: fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+}
+
+// List view: one line per mod, the name and its Workshop ID (no thumbnail).
+component CompactText inherits HorizontalLayout {
+    in property <ModItem> item;
+    in property <bool> narrow;
+    spacing: 8px;
+    Text {
+        text: root.item.name;
+        font-size: 14px;
+        font-weight: 600;
+        color: root.item.missing ? Theme.text-dim : Theme.text;
+        overflow: elide;
+        vertical-alignment: center;
+        horizontal-stretch: 1;
+        accessible-role: none;
+    }
+    if !root.narrow: VerticalLayout { alignment: center; Chip { label: root.item.source; tone: root.item.source-tone; } }
+    VerticalLayout { alignment: center; horizontal-stretch: 0; IdTag { id: root.item.workshop-id; height: 26px; } }
+}
+
+// Icons / List for the Mods page; remembered per user (desktop settings).
+component ViewSegment inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <int> view;
+    width: 44px;
+    border-radius: 8px;
+    background: SetupData.mods-view == root.view ? #39d0f02e : ta.has-hover ? Theme.hover : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-description: SetupData.mods-view == root.view ? "Current view" : "Switch to this view";
+    accessible-action-default => { SetupData.mods-view = root.view; SetupData.mods-view-changed(); }
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) { SetupData.mods-view = root.view; SetupData.mods-view-changed(); return accept; }
+            return reject;
+        }
+    }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { SetupData.mods-view = root.view; SetupData.mods-view-changed(); } }
+    Icon { text: root.icon; font-size: 15px; color: SetupData.mods-view == root.view ? Theme.cyan : Theme.text-dim; }
+    Rectangle { border-radius: 8px; border-width: fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+}
+
+component ViewSwitch inherits Rectangle {
+    width: 96px;
+    border-radius: 10px;
+    background: #0a1724e6;
+    border-width: 1px;
+    border-color: Theme.control-border;
+    accessible-role: groupbox;
+    accessible-label: "Mods view";
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 2px;
+        ViewSegment { icon: "\u{E8A9}"; label: "Icons view"; view: 0; }
+        ViewSegment { icon: Glyph.list; label: "List view"; view: 1; }
+    }
+}
+
+// Narrow windows: one button that switches to the other view (named after
+// the view it shows, like the segments above).
+component ViewToggle inherits Rectangle {
+    property <int> other: SetupData.mods-view == 0 ? 1 : 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: ta.pressed ? Theme.control-pressed : ta.has-hover ? Theme.control-hover : Theme.control;
+    border-width: 1px;
+    border-color: Theme.control-border;
+    accessible-role: button;
+    accessible-label: root.other == 1 ? "List view" : "Icons view";
+    accessible-action-default => { SetupData.mods-view = root.other; SetupData.mods-view-changed(); }
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) { SetupData.mods-view = root.other; SetupData.mods-view-changed(); return accept; }
+            return reject;
+        }
+    }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { SetupData.mods-view = root.other; SetupData.mods-view-changed(); } }
+    Icon { text: root.other == 1 ? Glyph.list : "\u{E8A9}"; font-size: 15px; color: Theme.cyan; }
+    Rectangle { border-radius: 10px; border-width: fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+}
+
+component RowText inherits VerticalLayout {
+    in property <ModItem> item;
+    in property <bool> narrow;
+    alignment: center;
+    spacing: 2px;
+    if root.narrow: Text {
+        text: root.item.name;
+        font-size: 14px;
+        font-weight: 600;
+        color: root.item.missing ? Theme.text-dim : Theme.text;
+        overflow: elide;
+        accessible-role: none;
+    }
+    if root.narrow: HorizontalLayout {
+        spacing: 6px;
+        Chip { label: root.item.source == "Local folder" ? "Local" : root.item.source; tone: root.item.source-tone; }
+        IdTag { id: root.item.workshop-id; }
+    }
+    if !root.narrow: HorizontalLayout {
+        spacing: 8px;
+        Text {
+            text: root.item.name;
+            font-size: 14px;
+            font-weight: 600;
+            color: root.item.missing ? Theme.text-dim : Theme.text;
+            overflow: elide;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+        Chip { label: root.item.source; tone: root.item.source-tone; }
+    }
+    if !root.narrow: HorizontalLayout {
+        spacing: 8px;
+        IdTag { id: root.item.workshop-id; }
+        Text {
+            text: root.item.detail;
+            font-size: 11px;
+            color: Theme.text-dim;
+            overflow: elide;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+}
+
+component AvailableRow inherits Rectangle {
+    in property <ModItem> item;
+    in property <bool> selected;
+    in property <bool> narrow;
+    callback step(int);
+    property <bool> compact: SetupData.mods-view == 1;
+    height: root.compact ? 44px : root.narrow ? 58px : 64px;
+    border-radius: 10px;
+    background: root.selected ? Theme.cyan-soft : ta.has-hover ? Theme.hover : transparent;
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-description: root.item.source + ", Workshop ID " + (root.item.workshop-id == "" ? "none" : root.item.workshop-id) + ". " + root.item.detail;
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { SetupData.select-id(root.item.id); }
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Return || event.text == Key.Space) { SetupData.add-id(root.item.id); return accept; }
+            if (event.text == Key.DownArrow) { root.step(1); return accept; }
+            if (event.text == Key.UpArrow) { root.step(-1); return accept; }
+            return reject;
+        }
+    }
+    ta := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { SetupData.select-id(root.item.id); }
+        double-clicked => { SetupData.add-id(root.item.id); }
+    }
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 8px;
+        spacing: 10px;
+        if !root.compact: VerticalLayout { alignment: center; width: root.narrow ? 34px : 44px; Thumb { item: root.item; width: parent.width; height: parent.width; } }
+        if !root.compact: RowText { item: root.item; narrow: root.narrow; }
+        if root.compact: CompactText { item: root.item; narrow: root.narrow; }
+        VerticalLayout {
+            alignment: center;
+            HButton {
+                height: root.compact ? 34px : 36px;
+                max-width: self.min-width;
+                icon: Glyph.add;
+                label: "Add";
+                icon-only: root.narrow;
+                accessible-name: "Add " + root.item.name;
+                description: "Adds it at the lowest priority";
+                font-size: 13px;
+                clicked => { SetupData.add-id(root.item.id); }
+            }
+        }
+    }
+    Rectangle { border-radius: 10px; border-width: fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+}
+
+component OrderRow inherits Rectangle {
+    in property <ModItem> item;
+    in property <bool> selected;
+    in property <bool> can-drag;
+    in property <bool> narrow;
+    in property <bool> drop-marker;
+    callback step(int);
+    callback drag(length);
+    callback dropped(length);
+    property <bool> compact: SetupData.mods-view == 1;
+    property <length> line: root.compact ? 44px : root.narrow ? 58px : 64px;
+    height: root.narrow && root.selected ? root.line + 42px : root.line;
+    border-radius: 10px;
+    background: root.selected ? Theme.cyan-soft : ta.has-hover ? Theme.hover : transparent;
+    border-width: root.selected ? 1px : 0px;
+    border-color: Theme.cyan;
+    accessible-role: list-item;
+    accessible-label: root.item.name;
+    accessible-description: "Priority " + root.item.priority + ", " + root.item.source + ", Workshop ID " + (root.item.workshop-id == "" ? "none" : root.item.workshop-id) + ". Alt+Up or Alt+Down to move, Delete to remove.";
+    accessible-item-selectable: true;
+    accessible-item-selected: root.selected;
+    accessible-action-default => { SetupData.select-id(root.item.id); }
+    forward-focus: fs;
+    fs := FocusScope {
+        key-pressed(event) => {
+            if (event.modifiers.alt && event.text == Key.UpArrow) { SetupData.move-id(root.item.id, -1); return accept; }
+            if (event.modifiers.alt && event.text == Key.DownArrow) { SetupData.move-id(root.item.id, 1); return accept; }
+            if (event.text == Key.Delete) { SetupData.remove-id(root.item.id); return accept; }
+            if (event.text == Key.DownArrow) { root.step(1); return accept; }
+            if (event.text == Key.UpArrow) { root.step(-1); return accept; }
+            if (event.text == Key.Return || event.text == Key.Space) { SetupData.select-id(root.item.id); return accept; }
+            return reject;
+        }
+    }
+    ta := TouchArea { mouse-cursor: pointer; clicked => { SetupData.select-id(root.item.id); } }
+    HorizontalLayout {
+        height: root.line;
+        y: 0;
+        padding-left: 6px;
+        padding-right: 8px;
+        spacing: 8px;
+        // Drag handle
+        Rectangle {
+            width: 22px;
+            accessible-role: none;
+            opacity: root.can-drag ? 1 : 0.3;
+            handle := TouchArea {
+                enabled: root.can-drag;
+                mouse-cursor: root.can-drag ? MouseCursor.grab : MouseCursor.default;
+                moved => { root.drag(self.mouse-y - self.pressed-y); }
+                pointer-event(event) => {
+                    if (event.kind == PointerEventKind.up && event.button == PointerEventButton.left) {
+                        root.dropped(self.mouse-y - self.pressed-y);
+                    }
+                }
+            }
+            Icon { text: "\u{E76F}"; font-size: 14px; color: Theme.text-dim; }
+        }
+        Rectangle {
+            width: root.narrow ? 18px : 26px;
+            Text {
+                text: root.item.priority;
+                font-size: 16px;
+                font-weight: 600;
+                color: Theme.cyan;
+                horizontal-alignment: center;
+                vertical-alignment: center;
+            }
+        }
+        if !root.compact: VerticalLayout { alignment: center; width: root.narrow ? 34px : 44px; Thumb { item: root.item; width: parent.width; height: parent.width; } }
+        if !root.compact: RowText { item: root.item; narrow: root.narrow; }
+        if root.compact: CompactText { item: root.item; narrow: root.narrow; }
+        if !root.narrow: HorizontalLayout {
+            spacing: 4px;
+            alignment: end;
+            VerticalLayout { alignment: center; SmallAction { icon: Glyph.up; label: "Raise priority of " + root.item.name; clicked => { SetupData.move-id(root.item.id, -1); } } }
+            VerticalLayout { alignment: center; SmallAction { icon: Glyph.down; label: "Lower priority of " + root.item.name; clicked => { SetupData.move-id(root.item.id, 1); } } }
+            VerticalLayout { alignment: center; SmallAction { icon: Glyph.remove; label: "Remove " + root.item.name; clicked => { SetupData.remove-id(root.item.id); } } }
+        }
+    }
+    if root.narrow && root.selected: HorizontalLayout {
+        x: 52px;
+        y: root.line;
+        width: root.width - 60px;
+        height: 36px;
+        spacing: 6px;
+        alignment: start;
+        SmallAction { icon: Glyph.up; label: "Raise priority of " + root.item.name; clicked => { SetupData.move-id(root.item.id, -1); } }
+        SmallAction { icon: Glyph.down; label: "Lower priority of " + root.item.name; clicked => { SetupData.move-id(root.item.id, 1); } }
+        SmallAction { icon: Glyph.remove; label: "Remove " + root.item.name; clicked => { SetupData.remove-id(root.item.id); } }
+    }
+    if root.drop-marker: Rectangle {
+        y: -2px;
+        height: 3px;
+        background: Theme.cyan;
+        drop-shadow-blur: 8px;
+        drop-shadow-color: Theme.cyan;
+    }
+    Rectangle { border-radius: 10px; border-width: fs.has-focus ? 2px : 0px; border-color: Theme.focus; }
+}
+
+component SearchBox inherits Rectangle {
+    height: 44px;
+    border-radius: 10px;
+    background: #07131e;
+    border-width: input.has-focus ? 2px : 1px;
+    border-color: input.has-focus ? Theme.focus : Theme.control-border;
+    forward-focus: input;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 6px;
+        spacing: 8px;
+        Icon { text: "\u{E721}"; font-size: 14px; color: Theme.text-dim; width: 16px; }
+        Rectangle {
+            input := TextInput {
+                vertical-alignment: center;
+                text <=> SetupData.query;
+                font-size: 14px;
+                color: Theme.text;
+                single-line: true;
+                selection-background-color: #39d0f066;
+                accessible-label: "Search mods, or paste a Workshop ID or link";
+                edited => { SetupData.query-edited(); }
+                accepted => { SetupData.add-from-query(); }
+            }
+            if SetupData.query == "": Text {
+                x: 0;
+                text: "Search by name, Workshop ID or tag — or paste an ID / Workshop link to add it";
+                font-size: 13px;
+                color: Theme.text-faint;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+        }
+        if SetupData.query != "": VerticalLayout {
+            alignment: center;
+            SmallAction {
+                icon: Glyph.close;
+                label: "Clear search";
+                clicked => { SetupData.query = ""; SetupData.query-edited(); }
+            }
+        }
+    }
+}
+
+component QueryBanner inherits Rectangle {
+    height: 44px;
+    border-radius: 10px;
+    background: SetupData.query-action == 1 ? #39d0f01a : SetupData.query-action == 2 ? #f0a3471f : #f0605a1f;
+    border-width: 1px;
+    border-color: SetupData.query-action == 1 ? Theme.cyan : SetupData.query-action == 2 ? Theme.amber : Theme.bad;
+    accessible-role: text;
+    accessible-label: SetupData.query-message;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 6px;
+        spacing: 10px;
+        Icon {
+            width: 16px;
+            font-size: 14px;
+            text: SetupData.query-action == 1 ? Glyph.add : Glyph.warning;
+            color: SetupData.query-action == 1 ? Theme.cyan : SetupData.query-action == 2 ? Theme.amber : Theme.bad;
+        }
+        Text { text: SetupData.query-message; font-size: 13px; color: Theme.text; vertical-alignment: center; overflow: elide; accessible-role: none; }
+        if SetupData.query-action == 1: VerticalLayout {
+            alignment: center;
+            HButton {
+                height: 34px;
+                max-width: self.min-width;
+                icon: Glyph.add;
+                label: "Add mod";
+                primary: true;
+                font-size: 13px;
+                clicked => { SetupData.add-from-query(); }
+            }
+        }
+    }
+}
+
+component ListHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <string> count;
+    in property <string> note;
+    spacing: 8px;
+    height: 26px;
+    Text { text: root.title; font-size: 15px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 0; }
+    Text { text: root.count; font-size: 13px; color: Theme.cyan; vertical-alignment: center; horizontal-stretch: 0; }
+    Text { text: root.note; font-size: 11px; color: Theme.text-dim; vertical-alignment: center; horizontal-alignment: right; overflow: elide; }
+}
+
+component AvailableList inherits Panel {
+    in property <bool> narrow;
+    background: #0b1a28e6;
+    accessible-role: groupbox;
+    accessible-label: "Available mods";
+    VerticalLayout {
+        padding: 10px;
+        spacing: 6px;
+        if !root.narrow: ListHeader { title: "Available"; count: SetupData.available-count; note: "Double-click or Add to put a mod in the load order"; }
+        Flickable {
+            accessible-role: list;
+            accessible-label: "Available mods";
+            VerticalLayout {
+                alignment: start;
+                spacing: 2px;
+                if SetupData.available.length == 0: Text {
+                    text: SetupData.query != "" ? "No available mod matches this search." : "Every mod in the folder is in the load order, or no folder is chosen yet.";
+                    font-size: 13px;
+                    color: Theme.text-dim;
+                    wrap: word-wrap;
+                }
+                for m[i] in SetupData.available: AvailableRow {
+                    item: m;
+                    narrow: root.narrow;
+                    selected: m.id == SetupData.selected-id;
+                    step(d) => {
+                        if (i + d >= 0 && i + d < SetupData.available.length) {
+                            SetupData.select-id(SetupData.available[i + d].id);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component OrderList inherits Panel {
+    in property <bool> narrow;
+    property <int> drag-from: -1;
+    property <int> drag-to: -1;
+    background: #0b1a28e6;
+    accessible-role: groupbox;
+    accessible-label: "Load order";
+    VerticalLayout {
+        padding: 10px;
+        spacing: 6px;
+        if !root.narrow: ListHeader {
+            title: "Load order";
+            count: SetupData.order-count;
+            note: "1 = highest priority: it wins when two mods change the same thing";
+        }
+
+        Flickable {
+            accessible-role: list;
+            accessible-label: "Load order, highest priority first";
+            interactive: root.drag-from < 0;
+            VerticalLayout {
+                alignment: start;
+                spacing: 2px;
+                if SetupData.load-order.length == 0: Text {
+                    text: SetupData.query != "" ? "No mod in the load order matches this search." : "Nothing in the load order yet. Add mods from the list, or paste Workshop IDs.";
+                    font-size: 13px;
+                    color: Theme.text-dim;
+                    wrap: word-wrap;
+                }
+                for m[i] in SetupData.load-order: OrderRow {
+                    item: m;
+                    narrow: root.narrow;
+                    can-drag: SetupData.can-drag;
+                    selected: m.id == SetupData.selected-id;
+                    drop-marker: root.drag-from >= 0 && root.drag-to == i && root.drag-to != root.drag-from;
+                    step(d) => {
+                        if (i + d >= 0 && i + d < SetupData.load-order.length) {
+                            SetupData.select-id(SetupData.load-order[i + d].id);
+                        }
+                    }
+                    drag(dy) => {
+                        root.drag-from = i;
+                        root.drag-to = max(0, min(SetupData.load-order.length - 1, i + round(dy / (SetupData.mods-view == 1 ? 46px : 66px))));
+                    }
+                    dropped(dy) => {
+                        if (root.drag-from >= 0 && root.drag-to != root.drag-from) {
+                            SetupData.drop(root.drag-from, root.drag-to);
+                        }
+                        root.drag-from = -1;
+                        root.drag-to = -1;
+                    }
+                }
+            }
+        }
+
+    }
+}
+
+export component ModsStep inherits VerticalLayout {
+    in property <bool> narrow;
+    // Short windows (320x480): while searching, the tool row makes way for the results.
+    in property <bool> short;
+    spacing: 8px;
+    // Search + tools
+    HorizontalLayout {
+        spacing: 8px;
+        SearchBox { }
+        if root.narrow: ViewToggle { }
+        if !root.narrow: HButton { max-width: self.min-width; height: 44px; icon: "\u{E77F}"; label: "Paste IDs…"; font-size: 13px; description: "Add many Workshop IDs or links at once"; clicked => { SetupData.bulk-open = true; } }
+        if !root.narrow: HButton { max-width: self.min-width; height: 44px; icon: "\u{E8C8}"; label: "Copy IDs"; font-size: 13px; description: "Copy the load order as Workshop IDs, one per line"; clicked => { SetupData.copy-ids(); } }
+        if !root.narrow: HButton {
+            max-width: self.min-width;
+            height: 44px;
+            icon: Glyph.refresh;
+            label: SetupData.looking-up ? "Looking up…" : "Steam details";
+            font-size: 13px;
+            enabled: !SetupData.looking-up;
+            description: "Fetch names, sizes and update dates from Steam's public Workshop details. Sends only the Workshop IDs.";
+            clicked => { SetupData.lookup(); }
+        }
+        if !root.narrow: ViewSwitch { height: 44px; }
+    }
+    if SetupData.query-action != 0: QueryBanner { }
+    // Folder line
+    if !root.narrow: HorizontalLayout {
+        spacing: 8px;
+        height: 36px;
+        Icon { text: "\u{E8B7}"; font-size: 14px; color: Theme.text-dim; width: 18px; }
+        Text { text: SetupData.folder; color: Theme.text-dim; font-size: 12px; overflow: elide; vertical-alignment: center; }
+        HButton { height: 36px; max-width: self.min-width; icon: Glyph.open; label: root.narrow ? "Folder" : "Choose folder…"; icon-only: root.narrow; description: "Choose the folder that contains your mods"; font-size: 13px; clicked => { SetupData.choose-folder(); } }
+        if SetupData.folder != "No folder chosen": HButton { height: 36px; max-width: self.min-width; icon: Glyph.refresh; label: "Rescan"; icon-only: root.narrow; description: "Rescan the mod folder"; font-size: 13px; clicked => { SetupData.rescan(); } }
+    }
+    if root.narrow && !(root.short && SetupData.query != ""): HorizontalLayout {
+        spacing: 4px;
+        HButton { icon-only: true; height: 48px; icon: Glyph.open; label: "Folder"; description: "Choose the folder that contains your mods"; clicked => { SetupData.choose-folder(); } }
+        HButton { icon-only: true; height: 48px; icon: Glyph.refresh; label: "Rescan"; enabled: SetupData.folder != "No folder chosen"; clicked => { SetupData.rescan(); } }
+        HButton { icon-only: true; height: 48px; icon: "\u{E77F}"; label: "Paste IDs"; clicked => { SetupData.bulk-open = true; } }
+        HButton { icon-only: true; height: 48px; icon: "\u{E8C8}"; label: "Copy IDs"; clicked => { SetupData.copy-ids(); } }
+        HButton { icon-only: true; height: 48px; icon: "\u{E774}"; label: "Steam"; description: "Fetch Steam details (sends only Workshop IDs)"; enabled: !SetupData.looking-up; clicked => { SetupData.lookup(); } }
+    }
+    if root.narrow: Rectangle {
+        height: 40px;
+        border-radius: 10px;
+        background: #0a1724e6;
+        border-width: 1px;
+        border-color: Theme.panel-border;
+        accessible-role: tab-list;
+        HorizontalLayout {
+            padding: 3px;
+            for label[i] in ["Available " + SetupData.available-count, "Load order " + SetupData.order-count + " · 1 wins"]: Rectangle {
+                border-radius: 8px;
+                background: SetupData.mods-tab == i ? #39d0f02e : transparent;
+                accessible-role: tab;
+                accessible-label: label;
+                accessible-item-selected: SetupData.mods-tab == i;
+                accessible-action-default => { SetupData.mods-tab = i; }
+                TouchArea { clicked => { SetupData.mods-tab = i; } }
+                Text { text: label; font-size: 13px; color: SetupData.mods-tab == i ? Theme.text : Theme.text-dim; horizontal-alignment: center; vertical-alignment: center; }
+            }
+        }
+    }
+    if !root.narrow: HorizontalLayout {
+        spacing: 12px;
+        vertical-stretch: 1;
+        AvailableList { narrow: false; width: (parent.width - 12px) * 0.42; }
+        OrderList { narrow: false; }
+    }
+    if root.narrow && SetupData.mods-tab == 0: AvailableList { narrow: true; vertical-stretch: 1; }
+    if root.narrow && SetupData.mods-tab == 1: OrderList { narrow: true; vertical-stretch: 1; }
+}
+
+export component BulkDialog inherits Rectangle {
+    background: #02060bcc;
+    accessible-role: groupbox;
+    accessible-label: "Paste Workshop IDs";
+    TouchArea { }
+    FocusScope {
+        key-pressed(event) => {
+            if (event.text == Key.Escape) { SetupData.bulk-open = false; return accept; }
+            return reject;
+        }
+        Panel {
+            x: (root.width - self.width) / 2;
+            y: max(12px, (root.height - self.height) / 2);
+            width: min(root.width - 24px, 560px);
+            height: min(root.height - 24px, 520px);
+            background: Theme.panel-solid;
+            VerticalLayout {
+                padding: 20px;
+                spacing: 10px;
+                Text { text: "Paste Workshop IDs"; font-size: 20px; font-weight: 600; color: Theme.text; }
+                Text { text: "One ID or Workshop link per line, or separated by commas. Every line that cannot be used is listed below with the reason."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+                Rectangle {
+                    vertical-stretch: 1;
+                    border-radius: 8px;
+                    background: #07131e;
+                    border-width: bulk-input.has-focus ? 2px : 1px;
+                    border-color: bulk-input.has-focus ? Theme.focus : Theme.control-border;
+                    Flickable {
+                        x: 10px;
+                        y: 8px;
+                        width: parent.width - 20px;
+                        height: parent.height - 16px;
+                        bulk-input := TextInput {
+                            text <=> SetupData.bulk-text;
+                            single-line: false;
+                            wrap: word-wrap;
+                            font-family: "Consolas";
+                            font-size: 13px;
+                            color: Theme.text;
+                            selection-background-color: #39d0f066;
+                            accessible-label: "Workshop IDs or links";
+                        }
+                    }
+                }
+                if SetupData.bulk-report.length > 0: Flickable {
+                    max-height: 150px;
+                    preferred-height: 120px;
+                    VerticalLayout {
+                        spacing: 4px;
+                        for line in SetupData.bulk-report: Text {
+                            text: line;
+                            font-size: 12px;
+                            color: Theme.text-dim;
+                            wrap: word-wrap;
+                        }
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 8px;
+                    alignment: end;
+                    HButton { max-width: self.min-width; icon: Glyph.close; label: "Close"; clicked => { SetupData.bulk-open = false; } }
+                    HButton { max-width: self.min-width; icon: Glyph.add; label: "Add these IDs"; primary: true; clicked => { SetupData.bulk-apply(); } }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "policy-f19-items",
+  "revision": 2,
+  "name": "F19 floating-item preflight",
+  "job": "floating-items",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "any",
+    "power": "any",
+    "minBlocks": null,
+    "maxBlocks": null,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": 100.0,
+    "itemSubtypes": ["Stone"],
+    "protectZones": true
+  }
+}

@@ -1,0 +1,448 @@
+// Servers page (L3-05): supervisor instances joined with Atlas hosts, with
+// Start / Stop / Restart / Kill. Stop and Kill confirm in the page.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip } from "controls.slint";
+
+// One line of an incident report (L4 slice F): 0 title, 1 heading,
+// 2 text, 3 bullet, 4 log.
+export struct IncidentLine {
+    kind: int,
+    text: string,
+}
+
+export struct ServerItem {
+    key: string,
+    name: string,
+    placement: string,
+    state: string,
+    tone: int,
+    detail: string,
+    pending: string,
+    supervised: bool,
+    uptime: string,
+    pid: string,
+    crashes: string,
+    sim: string,
+    // CPU planner line (L4-10), e.g. "cores 1-4 · above normal · CPU 12.3 % · sim 1.00 · p95 16.9 ms"; "" = none.
+    cpu: string,
+    // Placement not applied, or sharing cores; "" = none.
+    cpu-warning: string,
+    players: string,
+    sectors: string,
+    build: string,
+    bridge: string,
+    plugins: string,
+    schedule: string,
+    can-start: bool,
+    can-stop: bool,
+    can-restart: bool,
+    can-kill: bool,
+    // A plain-language incident report exists for this server.
+    incident: bool,
+}
+
+export global ServersData {
+    in property <string> title: "Checking…";
+    in property <int> tone;
+    in property <string> note;
+    // Plan-wide CPU warnings (overcommit); "" = no banner.
+    in property <string> cpu-banner;
+    // L4-28: the priority-only suggestion ("" = not shown); dismissed until the app restarts.
+    in property <string> cpu-tip;
+    in-out property <bool> cpu-tip-dismissed;
+    // How actions are sent, or why there are none.
+    in property <string> controls-note;
+    // Shown when there are no rows (loading, not configured, not running).
+    in property <string> empty-text: "Looking for the supervisor…";
+    in property <bool> controls;
+    in property <[ServerItem]> servers;
+    in property <string> confirm-text;
+    // The incident report on screen ("" = none).
+    in property <string> incident-title;
+    in property <string> incident-path;
+    in property <[IncidentLine]> incident-lines;
+    callback close-incident();
+    callback show-incident-file();
+    in property <string> confirm-label;
+    callback act(string, string);
+    callback confirm();
+    callback cancel();
+    callback refresh();
+}
+
+component Field inherits VerticalLayout {
+    in property <string> key;
+    in property <string> value;
+    spacing: 2px;
+    min-width: 120px;
+    horizontal-stretch: 1;
+    accessible-role: text;
+    accessible-label: root.key + ": " + root.value;
+    Text { text: root.key; color: Theme.text-faint; font-size: 11px; accessible-role: none; }
+    Text { text: root.value; color: Theme.text; font-size: 13px; wrap: word-wrap; accessible-role: none; }
+}
+
+component Actions inherits HorizontalLayout {
+    in property <ServerItem> item;
+    in property <bool> enabled;
+    spacing: 8px;
+    alignment: start;
+    HButton {
+        icon: Glyph.play; label: "Start"; font-size: 13px;
+        accessible-name: "Start " + root.item.name;
+        enabled: root.enabled && root.item.can-start;
+        clicked => { ServersData.act(root.item.key, "start"); }
+    }
+    HButton {
+        icon: Glyph.stop; label: "Stop"; font-size: 13px;
+        accessible-name: "Stop " + root.item.name;
+        enabled: root.enabled && root.item.can-stop;
+        clicked => { ServersData.act(root.item.key, "stop"); }
+    }
+    HButton {
+        icon: Glyph.refresh; label: "Restart"; font-size: 13px;
+        accessible-name: "Restart " + root.item.name;
+        enabled: root.enabled && root.item.can-restart;
+        clicked => { ServersData.act(root.item.key, "restart"); }
+    }
+    HButton {
+        icon: Glyph.power; label: "Kill"; font-size: 13px;
+        accessible-name: "Kill " + root.item.name + " without saving";
+        enabled: root.enabled && root.item.can-kill;
+        clicked => { ServersData.act(root.item.key, "kill"); }
+    }
+}
+
+component ServerCard inherits Panel {
+    in property <ServerItem> item;
+    in property <bool> narrow;
+    accessible-role: groupbox;
+    accessible-label: root.item.name + ", " + root.item.state;
+    VerticalLayout {
+        padding: root.narrow ? 14px : 18px;
+        spacing: 8px;
+        HorizontalLayout {
+            spacing: 10px;
+            Text { text: root.item.name; font-size: 18px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 0; }
+            Chip { label: root.item.state; tone: root.item.tone; }
+            Rectangle { }
+            if !root.narrow && root.item.incident: HButton {
+                icon: Glyph.warning; label: "What happened"; font-size: 13px; primary: true;
+                accessible-name: "What happened to " + root.item.name;
+                clicked => { ServersData.act(root.item.key, "incident"); }
+            }
+            if !root.narrow && root.item.supervised: Actions { item: root.item; enabled: ServersData.controls; }
+        }
+        Text { text: root.item.placement; font-size: 12px; color: Theme.cyan; wrap: word-wrap; }
+        Text { text: root.item.detail; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+        if root.item.cpu != "": HorizontalLayout {
+            spacing: 6px;
+            accessible-role: text;
+            accessible-label: "CPU: " + root.item.cpu;
+            Icon { text: "\u{E950}"; font-size: 13px; color: Theme.text-dim; width: 18px; }
+            Text { text: root.item.cpu; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; vertical-alignment: center; accessible-role: none; }
+        }
+        if root.item.cpu-warning != "": HorizontalLayout {
+            spacing: 6px;
+            accessible-role: text;
+            accessible-label: root.item.cpu-warning;
+            Icon { text: Glyph.warning; font-size: 13px; color: Theme.amber; width: 18px; }
+            Text { text: root.item.cpu-warning; font-size: 12px; color: Theme.amber; wrap: word-wrap; vertical-alignment: center; accessible-role: none; }
+        }
+        if root.item.pending != "": HorizontalLayout {
+            spacing: 6px;
+            Icon { text: Glyph.clock; color: Theme.busy; width: 18px; }
+            Text { text: root.item.pending; font-size: 12px; color: Theme.busy; wrap: word-wrap; vertical-alignment: center; }
+        }
+        Rectangle { height: 1px; background: Theme.hairline; }
+        if root.item.supervised && !root.narrow: HorizontalLayout {
+            spacing: 16px;
+            Field { key: "Uptime"; value: root.item.uptime; }
+            Field { key: "Process ID"; value: root.item.pid; }
+            Field { key: "Crashes"; value: root.item.crashes; }
+            Field { key: "Host sim speed"; value: root.item.sim; }
+            Field { key: "Sectors"; value: root.item.sectors; }
+        }
+        if root.item.supervised && !root.narrow: HorizontalLayout {
+            spacing: 16px;
+            Field { key: "Game build"; value: root.item.build; }
+            Field { key: "Bridge"; value: root.item.bridge; }
+            Field { key: "Plugins"; value: root.item.plugins; }
+            Field { key: "Schedule"; value: root.item.schedule; }
+            Field { key: "Players"; value: root.item.players; }
+        }
+        if root.item.supervised && root.narrow: HorizontalLayout {
+            spacing: 12px;
+            Field { key: "Uptime"; value: root.item.uptime; }
+            Field { key: "Process ID"; value: root.item.pid; }
+        }
+        if root.item.supervised && root.narrow: HorizontalLayout {
+            spacing: 12px;
+            Field { key: "Crashes"; value: root.item.crashes; }
+            Field { key: "Host sim speed"; value: root.item.sim; }
+        }
+        if root.item.supervised && root.narrow: HorizontalLayout {
+            spacing: 12px;
+            Field { key: "Players"; value: root.item.players; }
+            Rectangle { min-width: 120px; horizontal-stretch: 1; }
+        }
+        if root.item.supervised && root.narrow: HorizontalLayout {
+            spacing: 12px;
+            Field { key: "Game build"; value: root.item.build; }
+            Field { key: "Sectors"; value: root.item.sectors; }
+        }
+        if root.item.supervised && root.narrow: Field { key: "Bridge"; value: root.item.bridge; }
+        // Fields have a 120 px minimum: three in a row would widen a narrow window.
+        if !root.item.supervised && !root.narrow: HorizontalLayout {
+            spacing: 16px;
+            Field { key: "Sectors"; value: root.item.sectors; }
+            Field { key: "Host sim speed"; value: root.item.sim; }
+            Field { key: "Players"; value: root.item.players; }
+        }
+        if !root.item.supervised && root.narrow: HorizontalLayout {
+            spacing: 12px;
+            Field { key: "Sectors"; value: root.item.sectors; }
+            Field { key: "Host sim speed"; value: root.item.sim; }
+        }
+        if !root.item.supervised && root.narrow: HorizontalLayout {
+            spacing: 12px;
+            Field { key: "Players"; value: root.item.players; }
+            Rectangle { min-width: 120px; horizontal-stretch: 1; }
+        }
+        if root.narrow && root.item.incident: HButton {
+            icon: Glyph.warning; label: "What happened"; font-size: 13px; primary: true;
+            accessible-name: "What happened to " + root.item.name;
+            clicked => { ServersData.act(root.item.key, "incident"); }
+        }
+        if root.narrow && root.item.supervised: VerticalLayout {
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 8px;
+                HButton {
+                    icon: Glyph.play; label: "Start"; font-size: 13px; horizontal-stretch: 1;
+                    accessible-name: "Start " + root.item.name;
+                    enabled: ServersData.controls && root.item.can-start;
+                    clicked => { ServersData.act(root.item.key, "start"); }
+                }
+                HButton {
+                    icon: Glyph.stop; label: "Stop"; font-size: 13px; horizontal-stretch: 1;
+                    accessible-name: "Stop " + root.item.name;
+                    enabled: ServersData.controls && root.item.can-stop;
+                    clicked => { ServersData.act(root.item.key, "stop"); }
+                }
+            }
+            HorizontalLayout {
+                spacing: 8px;
+                HButton {
+                    icon: Glyph.refresh; label: "Restart"; font-size: 13px; horizontal-stretch: 1;
+                    accessible-name: "Restart " + root.item.name;
+                    enabled: ServersData.controls && root.item.can-restart;
+                    clicked => { ServersData.act(root.item.key, "restart"); }
+                }
+                HButton {
+                    icon: Glyph.power; label: "Kill"; font-size: 13px; horizontal-stretch: 1;
+                    accessible-name: "Kill " + root.item.name + " without saving";
+                    enabled: ServersData.controls && root.item.can-kill;
+                    clicked => { ServersData.act(root.item.key, "kill"); }
+                }
+            }
+        }
+    }
+}
+
+export component ServersPage inherits Rectangle {
+    in property <bool> narrow;
+    Flickable {
+        VerticalLayout {
+            padding: root.narrow ? 12px : 24px;
+            spacing: 12px;
+            alignment: start;
+            HorizontalLayout {
+                spacing: 10px;
+                height: 32px;
+                Icon { text: Glyph.nodes; width: 22px; }
+                Text { text: "Servers"; font-size: 17px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 0; }
+                if !root.narrow: Text { text: "Each server the supervisor runs, with its place on the sector map."; font-size: Theme.small; color: Theme.text-dim; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+                if root.narrow: Rectangle { }
+                HButton {
+                    icon: Glyph.refresh; label: "Refresh"; font-size: 13px; icon-only: root.narrow;
+                    accessible-name: "Refresh servers";
+                    min-height: 32px; preferred-height: 32px;
+                    width: root.narrow ? 48px : self.min-width;
+                    horizontal-stretch: 0;
+                    clicked => { ServersData.refresh(); }
+                }
+            }
+            if !root.narrow: HorizontalLayout {
+                spacing: 10px;
+                Chip { label: ServersData.title; tone: ServersData.tone; }
+                Text { text: ServersData.note; font-size: Theme.small; color: Theme.text-dim; vertical-alignment: center; wrap: word-wrap; }
+            }
+            if root.narrow: HorizontalLayout {
+                alignment: start;
+                Chip { label: ServersData.title; tone: ServersData.tone; }
+            }
+            if root.narrow: Text { text: ServersData.note; font-size: Theme.small; color: Theme.text-dim; wrap: word-wrap; }
+            Text {
+                text: ServersData.controls-note;
+                font-size: Theme.small;
+                color: ServersData.controls ? Theme.text-faint : Theme.amber;
+                wrap: word-wrap;
+            }
+            // CPU overcommit and other plan-wide warnings (L4-10 `cpu_plan`).
+            if ServersData.cpu-banner != "": Rectangle {
+                border-radius: 10px;
+                background: #f0a3471f;
+                border-width: 1px;
+                border-color: Theme.amber;
+                accessible-role: text;
+                accessible-label: "CPU plan: " + ServersData.cpu-banner;
+                HorizontalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    Icon { text: Glyph.warning; width: 18px; color: Theme.amber; }
+                    Text { text: "CPU plan: " + ServersData.cpu-banner; font-size: 13px; color: Theme.text; wrap: word-wrap; vertical-alignment: center; accessible-role: none; }
+                }
+            }
+            if ServersData.cpu-tip != "" && !ServersData.cpu-tip-dismissed: Rectangle {
+                border-radius: 10px;
+                background: #39d0f014;
+                border-width: 1px;
+                border-color: Theme.cyan;
+                accessible-role: groupbox;
+                accessible-label: "CPU tip";
+                HorizontalLayout {
+                    padding: 12px;
+                    spacing: 10px;
+                    Icon { text: Glyph.info; width: 18px; color: Theme.cyan; }
+                    Text { text: ServersData.cpu-tip; font-size: 13px; color: Theme.text; wrap: word-wrap; vertical-alignment: center; accessible-label: "CPU tip: " + self.text; }
+                    VerticalLayout {
+                        alignment: center;
+                        HButton { icon: Glyph.close; label: "Dismiss"; icon-only: root.narrow; accessible-name: "Dismiss the CPU tip"; clicked => { ServersData.cpu-tip-dismissed = true; } }
+                    }
+                }
+            }
+            if ServersData.servers.length == 0: Panel {
+                accessible-role: text;
+                accessible-label: ServersData.empty-text;
+                HorizontalLayout {
+                    padding: 18px;
+                    spacing: 10px;
+                    Icon { text: ServersData.tone == 3 ? Glyph.warning : Glyph.info; width: 22px; color: ServersData.tone == 3 ? Theme.bad : Theme.text-dim; }
+                    Text { text: ServersData.empty-text; font-size: 14px; color: Theme.text; wrap: word-wrap; vertical-alignment: center; accessible-role: none; }
+                }
+            }
+            for s in ServersData.servers: ServerCard {
+                item: s;
+                narrow: root.narrow;
+            }
+        }
+    }
+    if ServersData.incident-title != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        FocusScope {
+            init => { close-button.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    ServersData.close-incident();
+                    return accept;
+                }
+                return reject;
+            }
+            Panel {
+                x: (root.width - self.width) / 2;
+                y: root.narrow ? 8px : 24px;
+                width: min(root.width - (root.narrow ? 16px : 48px), 760px);
+                height: root.height - (root.narrow ? 16px : 48px);
+                background: Theme.panel-solid;
+                accessible-role: groupbox;
+                accessible-label: ServersData.incident-title;
+                VerticalLayout {
+                    padding: root.narrow ? 12px : 20px;
+                    spacing: 10px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: Glyph.warning; color: Theme.amber; width: 22px; }
+                        Text { text: ServersData.incident-title; font-size: 16px; font-weight: 600; color: Theme.text; wrap: word-wrap; vertical-alignment: center; }
+                    }
+                    Flickable {
+                        VerticalLayout {
+                            spacing: 4px;
+                            alignment: start;
+                            for l in ServersData.incident-lines: Rectangle {
+                                background: l.kind == 4 ? #050d15 : transparent;
+                                height: t.preferred-height + (l.kind == 4 ? 2px : 0px);
+                                accessible-role: text;
+                                accessible-label: l.text;
+                                t := Text {
+                                    x: l.kind == 3 ? 16px : l.kind == 4 ? 8px : 0px;
+                                    width: parent.width - self.x - 8px;
+                                    text: (l.kind == 3 ? "•  " : "") + l.text;
+                                    wrap: l.kind == 4 ? no-wrap : word-wrap;
+                                    overflow: elide;
+                                    font-size: l.kind == 0 ? 18px : l.kind == 1 ? 15px : l.kind == 4 ? 11px : 13px;
+                                    font-weight: l.kind <= 1 ? 600 : 400;
+                                    font-family: l.kind == 4 ? "Consolas" : "Segoe UI";
+                                    color: l.kind == 1 ? Theme.cyan : l.kind == 4 ? Theme.text-dim : Theme.text;
+                                    accessible-role: none;
+                                }
+                            }
+                        }
+                    }
+                    Text { text: ServersData.incident-path; font-size: 11px; color: Theme.text-faint; wrap: word-wrap; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        HButton { max-width: self.min-width; icon: Glyph.open; label: "Show in folder"; accessible-name: "Show the report in its folder"; clicked => { ServersData.show-incident-file(); } }
+                        close-button := HButton { max-width: self.min-width; icon: Glyph.close; label: "Close"; accessible-name: "Close the report"; clicked => { ServersData.close-incident(); } }
+                    }
+                }
+            }
+        }
+    }
+    if ServersData.confirm-text != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        FocusScope {
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    ServersData.cancel();
+                    return accept;
+                }
+                return reject;
+            }
+            Panel {
+                x: (root.width - self.width) / 2;
+                y: (root.height - self.height) / 2;
+                width: min(root.width - 24px, 460px);
+                height: confirm.preferred-height;
+                background: Theme.panel-solid;
+                accessible-role: groupbox;
+                accessible-label: "Confirm server action";
+                confirm := VerticalLayout {
+                    padding: 20px;
+                    spacing: 14px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: Glyph.warning; color: Theme.amber; width: 22px; }
+                        Text { text: ServersData.confirm-text; font-size: 14px; color: Theme.text; wrap: word-wrap; }
+                    }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        cancel-button := HButton { max-width: self.min-width; icon: Glyph.close; label: "Cancel"; clicked => { ServersData.cancel(); } }
+                        HButton {
+                            max-width: self.min-width; icon: Glyph.power; primary: true;
+                            label: ServersData.confirm-label;
+                            accessible-name: "Confirm: " + ServersData.confirm-label;
+                            clicked => { ServersData.confirm(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

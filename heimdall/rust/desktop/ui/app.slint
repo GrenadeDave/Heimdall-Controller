@@ -1,0 +1,504 @@
+// Heimdall operator console — Slint port (L3-02: shell and Atlas).
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Logo, Panel, HButton, NavTab, IconButton, Segmented } from "controls.slint";
+import { SectorItem, BodyItem, InfoRow, AtlasMap, Roster, Inspector, Stat } from "atlas.slint";
+import { WorldsPage, AboutDialog } from "pages.slint";
+import { ServerItem, IncidentLine, ServersData, ServersPage } from "servers.slint";
+import { ModItem, SetupData, SetupPage } from "setup.slint";
+import { EdRow, EdShape, EditorData, EditorPage } from "editor.slint";
+import { MgNode, MgStraddler, MigrateData } from "migrate.slint";
+import { MRow, MInfo, MState, RankCmd, MaintData, MaintenancePage } from "maint.slint";
+import { GuideTopic, GuideData, GuidePage } from "guide.slint";
+import { ChatItem, CommunityData, CommunityPage, WelcomePanel } from "community.slint";
+import { SwitchItem, SettingsData, SettingsPage } from "settings.slint";
+
+export { Theme, SectorItem, BodyItem, InfoRow, ServerItem, IncidentLine, ServersData, ModItem, SetupData, EdRow, EdShape, EditorData, MgNode, MgStraddler, MigrateData, MRow, MInfo, MState, RankCmd, MaintData, GuideTopic, GuideData, ChatItem, CommunityData, SwitchItem, SettingsData }
+
+component TopBar inherits Rectangle {
+    in-out property <int> nav;
+    in property <int> link-tone;
+    in property <string> link-text;
+    in property <bool> medium;
+    callback about;
+    height: 64px;
+    background: Theme.bar;
+    Rectangle { y: parent.height - 1px; height: 1px; background: Theme.hairline; }
+    HorizontalLayout {
+        padding-left: 22px;
+        spacing: 14px;
+        Logo { width: 40px; }
+        if !root.medium: VerticalLayout {
+            alignment: center;
+            width: 220px;
+            Text { text: "Heimdall Controller"; font-size: 20px; font-weight: 600; color: Theme.text; }
+            Text { text: "Space Engineers"; font-size: 13px; color: Theme.cyan; }
+        }
+        Rectangle { width: 1px; background: Theme.hairline; }
+        NavTab { icon: Glyph.map; label: root.medium ? "Map" : "Sector map"; active: root.nav == 0; clicked => { root.nav = 0; } }
+        NavTab { icon: Glyph.globe; label: root.medium ? "Worlds" : "Standalone worlds"; active: root.nav == 1; clicked => { root.nav = 1; } }
+        NavTab { icon: Glyph.nodes; label: "Servers"; active: root.nav == 2; clicked => { root.nav = 2; } }
+        NavTab { icon: Glyph.people; label: "Players"; active: root.nav == 7; clicked => { root.nav = 7; } }
+        Rectangle { }
+        HorizontalLayout {
+            padding-right: 12px;
+            spacing: 8px;
+            alignment: end;
+            Rectangle {
+                width: 10px;
+                Rectangle {
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 4px;
+                    background: Theme.tone-color(root.link-tone);
+                }
+            }
+            Text {
+                text: root.link-text;
+                color: Theme.text-dim;
+                font-size: 13px;
+                vertical-alignment: center;
+                accessible-role: text;
+                accessible-label: "Controller: " + root.link-text;
+            }
+            Rectangle { width: 8px; }
+            VerticalLayout {
+                alignment: center;
+                IconButton { icon: Glyph.info; label: "About Heimdall"; clicked => { root.about(); } }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "Heimdall Controller";
+    icon: @image-url("../assets/heimdall-icon.png");
+    preferred-width: 1200px;
+    preferred-height: 800px;
+    min-width: 320px;
+    min-height: 480px;
+    background: Theme.window;
+    default-font-family: "Segoe UI";
+
+    // Static art
+    in property <image> stars;
+    in property <image> planet;
+    // Atlas
+    in property <[SectorItem]> sectors;
+    in property <[BodyItem]> bodies;
+    in property <bool> has-data;
+    in property <string> world;
+    in property <string> map-caption;
+    in property <string> status;
+    in property <int> link-tone;
+    in property <string> link-text;
+    in property <string> banner;
+    in property <string> lobby-name;
+    in property <string> node-count;
+    in property <string> sector-count;
+    in property <string> players;
+    in-out property <int> selected: -1;
+    in property <string> sel-kicker;
+    in property <string> sel-title;
+    in property <string> sel-subtitle;
+    in property <int> sel-subtitle-tone;
+    in property <bool> sel-has-planet;
+    in property <[InfoRow]> sel-rows;
+    in property <string> empty-title: "Connecting to the Controller…";
+    in property <string> empty-body;
+    // First run: no Controller has answered (map), and no supervisor either (Servers).
+    in property <bool> welcome-map;
+    in property <bool> welcome-servers;
+    in property <string> welcome-detail;
+    // Worlds
+    in property <string> world-detail;
+    in property <string> general;
+    in property <string> lobby-host;
+    in property <string> lobby-setting;
+    in property <string> lobby-description;
+    // Shell
+    in property <string> version;
+    in-out property <int> nav: 0;
+    in-out property <int> compact-view: 0;
+    in-out property <bool> about-open;
+    in-out property <string> toast;
+    callback select(int);
+    callback tool(string);
+
+    // The Players page loads when it opens.
+    changed nav => {
+        if (self.nav == 7) { CommunityData.load(CommunityData.section); }
+    }
+
+    // Guide "Open …": a page, and for Maintenance its section.
+    function open-page(nav: int, section: int) {
+        if (nav == 5) {
+            if (section >= 0) { MaintData.section = section; }
+            root.tool("maintenance");
+        } else {
+            root.nav = nav;
+            root.compact-view = 0;
+        }
+    }
+
+    // Narrow or short windows (e.g. 200 % on a 1080p screen) use the compact chrome.
+    property <bool> compact: self.width < 760px || self.height < 540px;
+    // 760–1099 px: narrower side panels, no stats in the toolbar.
+    property <bool> medium: self.width < 1100px;
+    property <length> roster-w: root.medium ? 236px : 280px;
+    property <length> inspector-w: root.medium ? 264px : 304px;
+
+    Image {
+        width: 100%;
+        height: 100%;
+        source: root.stars;
+        image-fit: cover;
+        accessible-role: none;
+    }
+
+    // ---------------- Wide layout ----------------
+    if !root.compact: Rectangle {
+        TopBar {
+            y: 0;
+            nav <=> root.nav;
+            link-tone: root.link-tone;
+            link-text: root.link-text;
+            medium: root.medium;
+            about => { root.about-open = true; }
+        }
+
+        if root.nav == 0 && !root.welcome-map: Rectangle {
+            Roster {
+                x: 16px;
+                y: 80px;
+                width: root.roster-w;
+                height: parent.height - 80px - 104px;
+                sectors: root.sectors;
+                selected: root.selected;
+                lobby-name: root.lobby-name;
+                summary: root.has-data ? root.sector-count + " regions" : "";
+                select(i) => { root.select(i); }
+            }
+            AtlasMap {
+                x: root.roster-w + 32px;
+                y: 72px;
+                width: parent.width - root.roster-w - root.inspector-w - 64px;
+                height: parent.height - 72px - 96px;
+                sectors: root.sectors;
+                bodies: root.bodies;
+                planet: root.planet;
+                selected: root.selected;
+                world: root.world;
+                caption: root.map-caption;
+                has-data: root.has-data;
+                empty-title: root.empty-title;
+                empty-body: root.empty-body;
+                select(i) => { root.select(i); }
+            }
+            Inspector {
+                x: parent.width - root.inspector-w - 16px;
+                y: 80px;
+                width: root.inspector-w;
+                height: parent.height - 80px - 104px;
+                kicker: root.sel-kicker;
+                title: root.sel-title;
+                subtitle: root.sel-subtitle;
+                subtitle-tone: root.sel-subtitle-tone;
+                rows: root.sel-rows;
+                planet: root.planet;
+                show-planet: root.sel-has-planet;
+                footnote: root.has-data ? "Planet art is illustrative, not a terrain preview." : "";
+                show-transfers: root.has-data;
+                transfers => { root.tool("transfers"); }
+            }
+        }
+        if root.nav == 1: WorldsPage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+            world: root.world;
+            world-detail: root.world-detail;
+            general: root.general;
+            has-lobby: root.lobby-name != "";
+            lobby-name: root.lobby-name;
+            lobby-host: root.lobby-host;
+            lobby-setting: root.lobby-setting;
+            lobby-description: root.lobby-description;
+            open-map => { root.nav = 0; }
+            select-lobby => { root.select(-2); root.nav = 0; }
+        }
+        if root.nav == 3: SetupPage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+        }
+        if root.nav == 4: EditorPage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+        }
+        if root.nav == 2 && !root.welcome-servers: ServersPage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+        }
+        if (root.nav == 0 && root.welcome-map) || (root.nav == 2 && root.welcome-servers): WelcomePanel {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+            detail: root.welcome-detail;
+            guide => { root.tool("guide"); }
+            setup => { root.nav = 3; }
+        }
+        if root.nav == 7: CommunityPage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+        }
+        if root.nav == 5: MaintenancePage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+        }
+        if root.nav == 8: SettingsPage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+        }
+        if root.nav == 6: GuidePage {
+            y: 64px;
+            height: parent.height - 64px - 96px;
+            open(nav, section) => { root.open-page(nav, section); }
+        }
+
+        // Bottom tools toolbar
+        Panel {
+            x: 16px;
+            y: parent.height - 88px;
+            width: parent.width - 32px;
+            height: 72px;
+            accessible-role: groupbox;
+            accessible-label: "Tools";
+            HorizontalLayout {
+                padding-left: 18px;
+                padding-right: 12px;
+                VerticalLayout {
+                    alignment: center;
+                    min-width: 150px;
+                    horizontal-stretch: 1;
+                    Text { text: root.world + " overview"; font-size: 17px; font-weight: 600; color: Theme.text; overflow: elide; }
+                    Text { text: root.status; font-size: Theme.small; color: Theme.cyan; overflow: elide; }
+                }
+                if !root.medium: Rectangle { width: 1px; background: Theme.hairline; }
+                if !root.medium: Stat { icon: Glyph.nodes; value: root.node-count; label: "nodes"; }
+                if !root.medium: Rectangle { width: 1px; background: Theme.hairline; }
+                if !root.medium: Stat { icon: Glyph.list; value: root.sector-count; label: "sectors"; }
+                if !root.medium: Rectangle { width: 1px; background: Theme.hairline; }
+                if !root.medium: Stat { icon: Glyph.people; value: root.players; label: "players"; }
+                HorizontalLayout {
+                    alignment: end;
+                    horizontal-stretch: 0;
+                    spacing: 8px;
+                    padding-top: 12px;
+                    padding-bottom: 12px;
+                    HButton { icon: Glyph.settings; label: root.medium ? "Setup" : "Server setup"; accessible-name: "Server setup"; primary: root.nav == 3; clicked => { root.nav = 3; } }
+                    HButton { icon: Glyph.edit; label: root.medium ? "Editor" : "Universe editor"; accessible-name: "Universe editor"; primary: root.nav == 4; clicked => { root.nav = 4; } }
+                    HButton { icon: Glyph.repair; label: "Maintenance"; primary: root.nav == 5; clicked => { root.tool("maintenance"); } }
+                    HButton { icon: Glyph.sliders; label: "Settings"; accessible-name: "Server settings"; primary: root.nav == 8; clicked => { root.tool("settings"); } }
+                    HButton { icon: Glyph.help; label: "Guide"; primary: root.nav == 6; clicked => { root.tool("guide"); } }
+                }
+            }
+        }
+    }
+
+    // ---------------- Compact layout ----------------
+    if root.compact: VerticalLayout {
+        Rectangle {
+            height: 56px;
+            background: Theme.bar;
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 6px;
+                spacing: 8px;
+                // Below 360 px the five page icons need the logo's room.
+                if root.width >= 360px: Logo { width: 30px; }
+                VerticalLayout {
+                    alignment: center;
+                    Text { text: "Heimdall"; font-size: 17px; font-weight: 600; color: Theme.text; }
+                    Text {
+                        text: root.link-text;
+                        font-size: 11px;
+                        color: Theme.tone-color(root.link-tone);
+                        overflow: elide;
+                    }
+                }
+                HorizontalLayout {
+                    alignment: end;
+                    horizontal-stretch: 0;
+                    spacing: 2px;
+                    padding-top: 8px;
+                    padding-bottom: 8px;
+                    IconButton { icon: Glyph.map; label: "Sector map"; active: root.nav == 0; clicked => { root.nav = 0; } }
+                    IconButton { icon: Glyph.globe; label: "Standalone worlds"; active: root.nav == 1; clicked => { root.nav = 1; } }
+                    IconButton { icon: Glyph.nodes; label: "Servers"; active: root.nav == 2; clicked => { root.nav = 2; } }
+                    IconButton { icon: Glyph.people; label: "Players"; active: root.nav == 7; clicked => { root.nav = 7; } }
+                    IconButton { icon: Glyph.info; label: "About Heimdall"; clicked => { root.about-open = true; } }
+                }
+            }
+        }
+        if root.nav == 0 && !root.welcome-map: Rectangle {
+            height: 52px;
+            Segmented {
+                x: 12px;
+                y: 8px;
+                width: parent.width - 24px;
+                height: 38px;
+                labels: ["Map", "Sectors", "Details"];
+                current <=> root.compact-view;
+            }
+        }
+        Rectangle {
+            if root.nav == 0 && !root.welcome-map && root.compact-view == 0: AtlasMap {
+                sectors: root.sectors;
+                bodies: root.bodies;
+                planet: root.planet;
+                selected: root.selected;
+                world: root.world;
+                caption: root.sector-count + " sectors · tap a region";
+                has-data: root.has-data;
+                empty-title: root.empty-title;
+                empty-body: root.empty-body;
+                select(i) => { root.select(i); }
+            }
+            if root.nav == 0 && !root.welcome-map && root.compact-view == 1: Roster {
+                x: 12px;
+                width: parent.width - 24px;
+                sectors: root.sectors;
+                selected: root.selected;
+                lobby-name: root.lobby-name;
+                summary: root.sector-count + " regions";
+                select(i) => { root.select(i); root.compact-view = 2; }
+            }
+            if root.nav == 0 && !root.welcome-map && root.compact-view == 2: Inspector {
+                x: 12px;
+                width: parent.width - 24px;
+                kicker: root.sel-kicker;
+                title: root.sel-title;
+                subtitle: root.sel-subtitle;
+                subtitle-tone: root.sel-subtitle-tone;
+                rows: root.sel-rows;
+                planet: root.planet;
+                show-planet: root.sel-has-planet;
+                footnote: root.has-data ? "Planet art is illustrative." : "";
+                show-transfers: root.has-data;
+                transfers => { root.tool("transfers"); }
+            }
+            if root.nav == 1: WorldsPage {
+                narrow: true;
+                world: root.world;
+                world-detail: root.world-detail;
+                general: root.general;
+                has-lobby: root.lobby-name != "";
+                lobby-name: root.lobby-name;
+                lobby-host: root.lobby-host;
+                lobby-setting: root.lobby-setting;
+                lobby-description: root.lobby-description;
+                open-map => { root.nav = 0; root.compact-view = 0; }
+                select-lobby => { root.select(-2); root.nav = 0; root.compact-view = 2; }
+            }
+            if root.nav == 3: SetupPage {
+                narrow: true;
+            }
+            if root.nav == 4: EditorPage {
+                narrow: true;
+            }
+            if root.nav == 2 && !root.welcome-servers: ServersPage {
+                narrow: true;
+            }
+            if (root.nav == 0 && root.welcome-map) || (root.nav == 2 && root.welcome-servers): WelcomePanel {
+                narrow: true;
+                detail: root.welcome-detail;
+                guide => { root.tool("guide"); }
+                setup => { root.nav = 3; }
+            }
+            if root.nav == 7: CommunityPage {
+                narrow: true;
+            }
+            if root.nav == 5: MaintenancePage {
+                narrow: true;
+            }
+            if root.nav == 8: SettingsPage {
+                narrow: true;
+            }
+            if root.nav == 6: GuidePage {
+                narrow: true;
+                open(nav, section) => { root.open-page(nav, section); }
+            }
+        }
+        Rectangle {
+            height: 76px;
+            HorizontalLayout {
+                padding: 6px;
+                padding-top: 10px;
+                padding-bottom: 10px;
+                spacing: 4px;
+                HButton { icon-only: true; height: 56px; icon: Glyph.settings; label: "Setup"; description: "Server setup"; primary: root.nav == 3; clicked => { root.nav = 3; } }
+                HButton { icon-only: true; height: 56px; icon: Glyph.edit; label: "Editor"; description: "Universe editor"; primary: root.nav == 4; clicked => { root.nav = 4; } }
+                HButton { icon-only: true; height: 56px; icon: Glyph.repair; label: "Maintain"; description: "Maintenance"; primary: root.nav == 5; clicked => { root.tool("maintenance"); } }
+                HButton { icon-only: true; height: 56px; icon: Glyph.sliders; label: "Settings"; description: "Server settings"; primary: root.nav == 8; clicked => { root.tool("settings"); } }
+                HButton { icon-only: true; height: 56px; icon: Glyph.help; label: "Guide"; primary: root.nav == 6; clicked => { root.tool("guide"); } }
+            }
+        }
+    }
+
+    // Connection banner (offline / stale), above content, below dialogs.
+    if root.banner != "": Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - (root.compact ? 76px : 96px) - self.height - 6px;
+        width: min(parent.width - 24px, banner-text.preferred-width + 56px);
+        height: 36px;
+        border-radius: 18px;
+        background: #3a2a10ee;
+        border-width: 1px;
+        border-color: Theme.amber;
+        accessible-role: text;
+        accessible-label: root.banner;
+        HorizontalLayout {
+            padding-left: 14px;
+            padding-right: 16px;
+            spacing: 8px;
+            Icon { text: Glyph.warning; color: Theme.amber; font-size: 14px; width: 16px; }
+            banner-text := Text {
+                text: root.banner;
+                color: Theme.text;
+                font-size: 13px;
+                vertical-alignment: center;
+                overflow: elide;
+                accessible-role: none;
+            }
+        }
+    }
+
+    // Toast for actions that are not wired yet.
+    if root.toast != "": Rectangle {
+        x: (parent.width - self.width) / 2;
+        y: parent.height - (root.compact ? 76px : 96px) - self.height - (root.banner != "" ? 50px : 8px);
+        width: min(parent.width - 24px, 520px);
+        height: toast-text.preferred-height + 24px;
+        border-radius: 10px;
+        background: #0e2232f2;
+        border-width: 1px;
+        border-color: Theme.control-border-hover;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #000000a0;
+        accessible-role: text;
+        accessible-label: root.toast;
+        toast-text := Text {
+            x: 16px;
+            width: parent.width - 32px;
+            text: root.toast;
+            color: Theme.text;
+            font-size: 13px;
+            wrap: word-wrap;
+            vertical-alignment: center;
+            accessible-role: none;
+        }
+    }
+
+    if root.about-open: AboutDialog {
+        version: root.version;
+        close => { root.about-open = false; }
+    }
+}

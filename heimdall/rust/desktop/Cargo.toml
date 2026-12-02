@@ -1,0 +1,26 @@
+[package]
+name = "heimdall-desktop"
+version = "0.2.0"
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+# The operator console (Slint, software renderer). The GDI app it replaced
+# was retired in L3-07.
+[[bin]]
+name = "heimdall-desktop"
+path = "src/main.rs"
+
+[target.'cfg(windows)'.dependencies]
+serde_json = "1"
+heimdall-sector = { path = "../sector" }
+# L6: offline world import for the Universe editor ("Import existing world…").
+heimdall-migrate = { path = "../migrate" }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_Security", "Win32_Networking_WinHttp", "Win32_Storage_FileSystem", "Win32_System_DataExchange", "Win32_System_Memory", "Win32_System_Threading", "Win32_System_Time", "Win32_UI_WindowsAndMessaging"] }
+windows = { version = "0.62.2", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_UI_Shell", "Win32_UI_Shell_Common"] }
+# Software renderer only: no femtovg/OpenGL, Skia or system tray (see reports/L3-01.md, L3-02.md).
+slint = { version = "1.19", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-software", "software-renderer-systemfonts", "software-renderer-path", "accessibility", "raw-window-handle-06"] }
+raw-window-handle = "0.6"
+
+[build-dependencies]
+slint-build = "1.19"

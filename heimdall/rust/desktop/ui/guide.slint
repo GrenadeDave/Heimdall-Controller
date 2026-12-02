@@ -1,0 +1,264 @@
+// Guide (L3-06): in-app help. One topic per how-to; each can open the page
+// it describes. Static text; nothing here talks to a server.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton } from "controls.slint";
+
+export struct GuideTopic {
+    title: string,
+    summary: string,
+    steps: [string],
+    // Where "Open" goes: nav index, and for Maintenance its section (-1 none).
+    nav: int,
+    section: int,
+    open-label: string,
+}
+
+export global GuideData {
+    out property <[GuideTopic]> topics: [
+        {
+            title: "Getting started",
+            summary: "Heimdall runs your Space Engineers servers.Start-Heimdall.ps1 starts the Controller, the supervisor and this console.",
+            steps: [
+                "Run Start-Heimdall.ps1 from the Heimdall folder. The first time, add -DedicatedServer with your DedicatedServer64 folder and -World with the world save folder to run. Later runs remember both.",
+                "This console opens on the Servers page. Each server shows Ready once its world has loaded (a minute or two).",
+                "Stop-Heimdall.ps1 saves every world and stops everything cleanly.",
+                "Your original world save is never changed: each server runs its own copy."
+            ],
+            nav: 2, section: -1, open-label: "Open Servers",
+        },
+        {
+            title: "Start, stop and restart a server",
+            summary: "The Servers page shows every server the supervisor runs, with its place on the sector map.",
+            steps: [
+                "Start launches a stopped or faulted server.",
+                "Stop saves the world, waits until the save is on disk, then stops the server. You confirm it first.",
+                "Restart saves, stops and starts again. Players are disconnected while it restarts.",
+                "Kill ends the server at once WITHOUT saving. Use it only when Stop does not work. You confirm it first.",
+                "Faulted means it crashed 3 times in 15 minutes and Heimdall stopped retrying. Check data\\logs, then press Start."
+            ],
+            nav: 2, section: -1, open-label: "Open Servers",
+        },
+        {
+            title: "Read the sector map",
+            summary: "The map shows every sector of the shared universe and which server owns it.",
+            steps: [
+                "Click a sector, or pick it in the list, to see its owner, shape and planets.",
+                "Sim speed is measured per server (host), not per planet.",
+                "Offline · retrying means the Controller stopped answering; the last data stays on screen with its age."
+            ],
+            nav: 0, section: -1, open-label: "Open map",
+        },
+        {
+            title: "Plan a new server and its mods",
+            summary: "Server setup walks through the world, the universe and the mods, and writes a plan file.",
+            steps: [
+                "Choose a world, then a universe (the starter universe, or your own plan).",
+                "Mods: search by name or paste a Workshop ID; each mod shows its ID. Order matters: later mods win.",
+                "Only Workshop IDs are ever sent to Steam."
+            ],
+            nav: 3, section: -1, open-label: "Open Server setup",
+        },
+        {
+            title: "Edit the universe",
+            summary: "The Universe editor places planets, moons and sectors on an X/Z map.",
+            steps: [
+                "Add a planet, moon or sector, then type its position and size and choose Apply.",
+                "Apply says exactly what changed; an invalid value changes nothing.",
+                "The measure tool shows the centre distance and the surface gap between two bodies.",
+                "Nothing is written until you choose Save."
+            ],
+            nav: 4, section: -1, open-label: "Open Universe editor",
+        },
+        {
+            title: "Find and restore a backup",
+            summary: "Maintenance → Backups lists grid archives. Search by owner, subject, schedule or cleanup run.",
+            steps: [
+                "Choose Find by, type the key (for example steam:7656…), then Search.",
+                "Inspect shows the archive's grids, blocks, owner and whether its payload is intact.",
+                "Restore asks which server and where (original or forced), then queues a restore job.",
+                "Recent jobs shows each job's state and result."
+            ],
+            nav: 5, section: 0, open-label: "Open Backups",
+        },
+        {
+            title: "Clean up abandoned grids",
+            summary: "Cleanup always previews first. Apply archives every grid before removing it.",
+            steps: [
+                "The preview is read-only: it shows what the policy matches now, and why others are held or excluded.",
+                "Choose a server and a policy file, then Dry run. Nothing changes.",
+                "Apply is allowed only for a policy with archiveBeforeRemoval. You confirm it first.",
+                "After an apply, Show archives on the job lists each removed grid with its archive, ready to restore."
+            ],
+            nav: 5, section: 1, open-label: "Open Cleanup",
+        },
+        {
+            title: "Review held transfers",
+            summary: "When a server is not sure a grid transfer is safe, it holds the transfer for you.",
+            steps: [
+                "Each hold says which grid, which side and why, in plain words.",
+                "Release continues the transfer. Retry re-runs the failed step once.",
+                "Abandon is offered only before the grant: the grid stays on its source server. You confirm it first.",
+                "Your note is kept in the hold's audit trail."
+            ],
+            nav: 5, section: 2, open-label: "Open Transfers & holds",
+        },
+        {
+            title: "Ranks, bans and the audit log",
+            summary: "Admin manages who may run which chat commands.",
+            steps: [
+                "Ranks: player < moderator < admin < owner, plus custom ranks.",
+                "Assign a rank to a Steam ID, or to console (the server's Remote API chat).",
+                "Ban needs a Steam ID and a reason; the player is kicked on every join until unbanned.",
+                "Plugin commands (!plugin command) are listed with the server that registered them. Set level changes who may run one; Disable turns it off on every server.",
+                "The audit log records every decision and every change you make here."
+            ],
+            nav: 5, section: 3, open-label: "Open Admin",
+        },
+        {
+            title: "Players, factions and chat",
+            summary: "The Players page shows who is online, every faction, any player the cluster knows, and global chat from all servers.",
+            steps: [
+                "Online now lists everyone on every server, with their server, faction and how long they have been on. Updating… means the Controller just restarted and is still hearing from the servers.",
+                "Factions lists each faction with its members, their ranks and any war or friendship. Factions are changed in game.",
+                "People: type a Steam ID and choose Look up for that player's faction, reputation and limits.",
+                "Chat shows global chat from every server as it happens, newest first. The console cannot post.",
+                "Mute (on a message or an online player) stops their chat on every server for an hour, a day or until you unmute them. You give a reason and confirm first."
+            ],
+            nav: 7, section: -1, open-label: "Open Players",
+        },
+        {
+            title: "Update the game",
+            summary: "Game updates are staged into a separate folder, tested on a copy (the canary), then switched over.",
+            steps: [
+                "Server updates shows the current and previous build and every staged install.",
+                "Promote is offered only for a sealed install whose canary passed.",
+                "Roll out promotes it and restarts servers one by one, stopping at the first failure.",
+                "Roll back switches the channel to the previous build."
+            ],
+            nav: 5, section: 4, open-label: "Open Server updates",
+        },
+        {
+            title: "Keyboard and accessibility",
+            summary: "Everything can be done with the keyboard and a screen reader.",
+            steps: [
+                "Tab and Shift+Tab move between controls; Enter or Space presses a button.",
+                "In lists, Up and Down move the selection.",
+                "Escape closes a confirmation without doing anything.",
+                "Animations follow Windows' Show animations setting.",
+                "Start with --ui-scale 1.5 for larger text."
+            ],
+            nav: -1, section: -1, open-label: "",
+        },
+    ];
+    in-out property <int> current;
+}
+
+export component GuidePage inherits Rectangle {
+    in property <bool> narrow;
+    callback open(int, int);
+    property <GuideTopic> topic: GuideData.topics[GuideData.current];
+    HorizontalLayout {
+        padding: root.narrow ? 8px : 16px;
+        spacing: 16px;
+        if !root.narrow: Panel {
+            width: 280px;
+            accessible-role: list;
+            accessible-label: "Guide topics";
+            Flickable {
+                VerticalLayout {
+                    padding: 8px;
+                    spacing: 2px;
+                    alignment: start;
+                    for t[i] in GuideData.topics: Rectangle {
+                        height: 40px;
+                        border-radius: 8px;
+                        background: GuideData.current == i ? #39d0f02e : ta.has-hover ? Theme.hover : transparent;
+                        accessible-role: list-item;
+                        accessible-label: t.title;
+                        accessible-item-selected: GuideData.current == i;
+                        accessible-action-default => { GuideData.current = i; }
+                        forward-focus: fs;
+                        fs := FocusScope {
+                            key-pressed(event) => {
+                                if (event.text == Key.Return || event.text == Key.Space) { GuideData.current = i; return accept; }
+                                if (event.text == Key.DownArrow && i + 1 < GuideData.topics.length) { GuideData.current = i + 1; return accept; }
+                                if (event.text == Key.UpArrow && i > 0) { GuideData.current = i - 1; return accept; }
+                                return reject;
+                            }
+                        }
+                        ta := TouchArea { mouse-cursor: pointer; clicked => { GuideData.current = i; fs.focus(); } }
+                        Rectangle {
+                            border-radius: 8px;
+                            border-width: fs.has-focus ? 2px : 0px;
+                            border-color: Theme.focus;
+                        }
+                        Text {
+                            x: 12px;
+                            width: parent.width - 24px;
+                            text: t.title;
+                            font-size: 13px;
+                            color: GuideData.current == i ? Theme.text : Theme.text-dim;
+                            vertical-alignment: center;
+                            overflow: elide;
+                        }
+                    }
+                }
+            }
+        }
+        Panel {
+            Flickable {
+                VerticalLayout {
+                    padding: root.narrow ? 14px : 24px;
+                    spacing: 12px;
+                    alignment: start;
+                    if root.narrow: HorizontalLayout {
+                        spacing: 8px;
+                        HButton {
+                            icon: Glyph.back; label: ""; icon-only: true; accessible-name: "Previous topic";
+                            enabled: GuideData.current > 0;
+                            clicked => { GuideData.current -= 1; }
+                        }
+                        Text {
+                            text: (GuideData.current + 1) + " of " + GuideData.topics.length;
+                            color: Theme.text-dim; font-size: 12px; vertical-alignment: center; horizontal-alignment: center;
+                            horizontal-stretch: 1;
+                        }
+                        HButton {
+                            icon: Glyph.forward; label: ""; icon-only: true; accessible-name: "Next topic";
+                            enabled: GuideData.current + 1 < GuideData.topics.length;
+                            clicked => { GuideData.current += 1; }
+                        }
+                    }
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: Glyph.help; width: 24px; }
+                        Text { text: root.topic.title; font-size: 20px; font-weight: 600; color: Theme.text; wrap: word-wrap; vertical-alignment: center; }
+                    }
+                    Text { text: root.topic.summary; font-size: 14px; color: Theme.text-dim; wrap: word-wrap; }
+                    for s[i] in root.topic.steps: HorizontalLayout {
+                        spacing: 10px;
+                        accessible-role: text;
+                        accessible-label: (i + 1) + ". " + s;
+                        Rectangle {
+                            width: 24px;
+                            height: 24px;
+                            border-radius: 12px;
+                            background: Theme.cyan-soft;
+                            Text { text: i + 1; font-size: 12px; color: Theme.cyan; accessible-role: none; }
+                        }
+                        Text { text: s; font-size: 14px; color: Theme.text; wrap: word-wrap; vertical-alignment: center; accessible-role: none; }
+                    }
+                    if root.topic.nav >= 0: HorizontalLayout {
+                        alignment: start;
+                        padding-top: 8px;
+                        HButton {
+                            icon: Glyph.chevron; label: root.topic.open-label; primary: true;
+                            clicked => { root.open(root.topic.nav, root.topic.section); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,120 @@
+{
+  "contract": "heimdall.cleanup.archive-preflight.fixture",
+  "schemaVersion": 1,
+  "fixtureMode": true,
+  "engineChecksRequired": [
+    "recompute the connected group members and structural manifest on the game thread",
+    "read the committed authority phase and owner from the Controller",
+    "read and checksum the vault payload through the native bridge",
+    "inventory loaded block definitions and mod versions",
+    "verify restore placement, occupancy and collision on the game thread"
+  ],
+  "archiveRequest": {
+    "candidate": {
+      "clusterId": "00000000000000000000000000000001",
+      "subjectId": "group-f21-eligible",
+      "memberGridIds": ["grid-f21-a", "grid-f21-b"],
+      "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "owner": "player-f21"
+    },
+    "currentGroup": {
+      "clusterId": "00000000000000000000000000000001",
+      "subjectId": "group-f21-eligible",
+      "memberGridIds": ["grid-f21-a", "grid-f21-b"],
+      "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "owner": "player-f21"
+    },
+    "authority": {
+      "phase": "SourceOwns",
+      "owner": {
+        "node": "node-a",
+        "epoch": 4
+      },
+      "inTransfer": false
+    },
+    "archive": {
+      "record": {
+        "subjectId": "group-f21-eligible",
+        "archiveId": "archive-f21-eligible",
+        "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "verified": true,
+        "archivedAtUnixMs": 1760200000000
+      },
+      "payloadHex": "000102030405060708090a0b0c0d0e0f",
+      "payloadSha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+      "requiredDefinitions": [
+        {
+          "id": "MyObjectBuilder_CubeBlock/LargeBlockArmorBlock",
+          "modId": null,
+          "version": null
+        },
+        {
+          "id": "MyObjectBuilder_CubeBlock/IndustrialConveyor",
+          "modId": "mod-industrial",
+          "version": "2.1.0"
+        }
+      ]
+    },
+    "availableDefinitions": [
+      {
+        "id": "MyObjectBuilder_CubeBlock/LargeBlockArmorBlock",
+        "modId": null,
+        "version": null
+      },
+      {
+        "id": "MyObjectBuilder_CubeBlock/IndustrialConveyor",
+        "modId": "mod-industrial",
+        "version": "2.1.0"
+      }
+    ]
+  },
+  "restoreRequest": {
+    "request": {
+      "archiveId": "archive-f21-eligible",
+      "subjectId": "group-f21-eligible",
+      "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "archive": {
+      "record": {
+        "subjectId": "group-f21-eligible",
+        "archiveId": "archive-f21-eligible",
+        "manifestSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "verified": true,
+        "archivedAtUnixMs": 1760200000000
+      },
+      "payloadHex": "000102030405060708090a0b0c0d0e0f",
+      "payloadSha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+      "requiredDefinitions": [
+        {
+          "id": "MyObjectBuilder_CubeBlock/LargeBlockArmorBlock",
+          "modId": null,
+          "version": null
+        },
+        {
+          "id": "MyObjectBuilder_CubeBlock/IndustrialConveyor",
+          "modId": "mod-industrial",
+          "version": "2.1.0"
+        }
+      ]
+    },
+    "currentGroup": null,
+    "availableDefinitions": [
+      {
+        "id": "MyObjectBuilder_CubeBlock/LargeBlockArmorBlock",
+        "modId": null,
+        "version": null
+      },
+      {
+        "id": "MyObjectBuilder_CubeBlock/IndustrialConveyor",
+        "modId": "mod-industrial",
+        "version": "2.1.0"
+      }
+    ],
+    "placement": {
+      "worldId": "00000000000000000000000000000008",
+      "position": [1000.0, 0.0, 0.0],
+      "verified": true
+    },
+    "interruptedAttempt": null
+  }
+}

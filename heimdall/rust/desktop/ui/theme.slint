@@ -1,0 +1,87 @@
+// Orbital Atlas design tokens. One place for colour, type and motion.
+
+export global Theme {
+    // Surfaces
+    out property <color> window: #050b14;
+    out property <color> bar: #06101acc;
+    out property <color> panel: #0a1724d9;
+    out property <color> panel-solid: #0b1826;
+    out property <color> panel-border: #1f3c50;
+    out property <color> hairline: #1a3344;
+    out property <color> hover: #12304299;
+    out property <color> control: #0c1e2c;
+    out property <color> control-hover: #112c3e;
+    out property <color> control-pressed: #163a50;
+    out property <color> control-border: #1c3a4e;
+    out property <color> control-border-hover: #2d6f8c;
+    // Text
+    out property <color> text: #e8f2f8;
+    out property <color> text-dim: #8fa8b8;
+    out property <color> text-faint: #5f7a8b;
+    // Accents
+    out property <color> cyan: #39d0f0;
+    out property <color> cyan-soft: #39d0f033;
+    out property <color> cyan-faint: #39d0f014;
+    out property <color> amber: #f0a347;
+    out property <color> good: #39e07a;
+    out property <color> busy: #f0c247;
+    out property <color> bad: #f0605a;
+    out property <color> neutral: #6f8fa3;
+    out property <color> focus: #9ee9ff;
+    // Type
+    out property <string> icons: "Segoe MDL2 Assets";
+    out property <length> body: 14px;
+    out property <length> small: 12px;
+    out property <length> title: 20px;
+    // Motion (Rust sets `reduced-motion` from the Windows animation setting).
+    in property <bool> reduced-motion;
+    out property <duration> fast: reduced-motion ? 0ms : 120ms;
+
+    public pure function tone-color(tone: int) -> color {
+        if (tone == 1) { return self.good; }
+        if (tone == 2) { return self.busy; }
+        if (tone == 3) { return self.bad; }
+        return self.neutral;
+    }
+}
+
+// Segoe MDL2 glyphs used across the app.
+export global Glyph {
+    out property <string> map: "\u{E81E}";
+    out property <string> globe: "\u{E774}";
+    out property <string> nodes: "\u{E968}";
+    out property <string> list: "\u{E8FD}";
+    out property <string> settings: "\u{E713}";
+    out property <string> edit: "\u{E70F}";
+    out property <string> repair: "\u{E90F}";
+    out property <string> help: "\u{E897}";
+    out property <string> info: "\u{E946}";
+    out property <string> people: "\u{E716}";
+    out property <string> transfer: "\u{E8AB}";
+    out property <string> refresh: "\u{E72C}";
+    out property <string> chevron: "\u{E76C}";
+    out property <string> close: "\u{E711}";
+    out property <string> layers: "\u{E81E}";
+    out property <string> warning: "\u{E7BA}";
+    out property <string> open: "\u{E8E5}";
+    out property <string> add: "\u{E710}";
+    out property <string> up: "\u{E70E}";
+    out property <string> down: "\u{E70D}";
+    out property <string> remove: "\u{E738}";
+    out property <string> back: "\u{E72B}";
+    out property <string> forward: "\u{E72A}";
+    out property <string> save: "\u{E74E}";
+    out property <string> play: "\u{E768}";
+    out property <string> stop: "\u{E71A}";
+    out property <string> power: "\u{E7E8}";
+    out property <string> archive: "\u{E7B8}";
+    out property <string> shield: "\u{EA18}";
+    out property <string> search: "\u{E721}";
+    out property <string> download: "\u{E896}";
+    out property <string> undo: "\u{E7A7}";
+    out property <string> clock: "\u{E823}";
+    out property <string> check: "\u{E73E}";
+    out property <string> chat: "\u{E8BD}";
+    out property <string> welcome: "\u{E80F}";
+    out property <string> sliders: "\u{E9E9}";
+}

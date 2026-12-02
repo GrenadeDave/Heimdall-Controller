@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Slice F0, lab only: server-initiated client redirect probe. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Redirect</AssemblyName>
+    <RootNamespace>Heimdall.Native.Redirect</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+    <!-- heimdall/reference is gitignored: put 0Harmony.dll there;
+         Build-Release passes its pinned copy (HarmonyLib 2.4.2.0). -->
+    <HarmonyReference Condition="'$(HarmonyReference)' == ''">$(MSBuildThisFileDirectory)..\..\reference\0Harmony.dll</HarmonyReference>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The Heimdall client mod's wire codec: one source for server and client. -->
+    <Compile Include="..\..\client-mod\HeimdallClient\Data\Scripts\HeimdallClient\HeimdallMoveMessage.cs" Link="HeimdallMoveMessage.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Engine: never copied, the plugin runs inside the server. -->
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyReference)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

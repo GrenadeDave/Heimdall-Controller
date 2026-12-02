@@ -1,0 +1,22 @@
+{
+  "id": "policy-f19-grids",
+  "revision": 3,
+  "name": "F19 grid preflight",
+  "job": "grid-groups",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "any",
+    "power": "unpowered",
+    "minBlocks": 20,
+    "maxBlocks": 200,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": 100.0,
+    "itemSubtypes": null,
+    "protectZones": true
+  }
+}

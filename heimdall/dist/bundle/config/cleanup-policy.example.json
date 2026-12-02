@@ -1,0 +1,22 @@
+{
+  "id": "heimdall-default-preview",
+  "revision": 1,
+  "name": "Abandoned small grids (preview only)",
+  "job": "grid-groups",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": true,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "unowned",
+    "power": "unpowered",
+    "minBlocks": null,
+    "maxBlocks": 50,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": 1000.0,
+    "itemSubtypes": null,
+    "protectZones": false
+  }
+}

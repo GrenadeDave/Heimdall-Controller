@@ -1,0 +1,1052 @@
+{
+    "schema":  "heimdall.backup.archive/1",
+    "archiveId":  "f19-red-platform",
+    "createdUnixMs":  1795867912007,
+    "world":  {
+                  "name":  "Red Ship v2",
+                  "worldId":  null,
+                  "path":  "\u003cinstance\u003e\\Saves\\F19Backup"
+              },
+    "logicalGroupId":  "3614f5a856ac427eadb0b3b6fedbc24d",
+    "rootSourceEntityId":  "95783646977542611",
+    "members":  [
+                    {
+                        "logicalGridId":  "9818768147354d3ebd01c36481a88857",
+                        "sourceEntityId":  "95783646977542611",
+                        "name":  "Red Platform",
+                        "gridSize":  "Large",
+                        "static":  true,
+                        "blocks":  2187,
+                        "position":  [
+                                         12.989433354770881,
+                                         -57.371271875555976,
+                                         34.945907744278884
+                                     ],
+                        "radiusM":  74.414382934570313
+                    },
+                    {
+                        "logicalGridId":  "698e9f2091a6469185bc786d79c94d5c",
+                        "sourceEntityId":  "96558405095676546",
+                        "name":  "Solar Array Hinge",
+                        "gridSize":  "Large",
+                        "static":  false,
+                        "blocks":  2,
+                        "position":  [
+                                         14.945514981305678,
+                                         -102.44739972926982,
+                                         6.7384536402823869
+                                     ],
+                        "radiusM":  3.0618622303009033
+                    },
+                    {
+                        "logicalGridId":  "0c2caf7012b64f768dc588b68bc02de7",
+                        "sourceEntityId":  "105647867059030586",
+                        "name":  "Drawbridge",
+                        "gridSize":  "Large",
+                        "static":  false,
+                        "blocks":  46,
+                        "position":  [
+                                         43.564024273908217,
+                                         -65.4408708748997,
+                                         81.314787639916176
+                                     ],
+                        "radiusM":  10.897247314453125
+                    },
+                    {
+                        "logicalGridId":  "7c1694e92d194a2aa586b1d61fadc824",
+                        "sourceEntityId":  "108853629959680414",
+                        "name":  "Solar Panel Array",
+                        "gridSize":  "Large",
+                        "static":  false,
+                        "blocks":  49,
+                        "position":  [
+                                         -46.432199175798814,
+                                         -99.98036634303935,
+                                         14.60062481337809
+                                     ],
+                        "radiusM":  17.721809387207031
+                    },
+                    {
+                        "logicalGridId":  "225183ae1ad94762bd0345aa07973205",
+                        "sourceEntityId":  "118449365518356596",
+                        "name":  "Antenna Dish",
+                        "gridSize":  "Large",
+                        "static":  false,
+                        "blocks":  2,
+                        "position":  [
+                                         37.2463324709297,
+                                         -57.519844406622724,
+                                         67.719073070824379
+                                     ],
+                        "radiusM":  10.155048370361328
+                    }
+                ],
+    "gridCount":  5,
+    "blockCount":  2286,
+    "owner":  "id:144115188075855881",
+    "fingerprintVersion":  1,
+    "identityScheme":  "heimdall.grid.identity/1",
+    "identityDigest":  "0004e2af9e8ced1b090c773f7092cb88e0c4fec65a0418c1e083ea3992624b5d",
+    "structureScheme":  "heimdall.grid.structure/1",
+    "structureDigest":  "36c50da2dfb872d596ff3fac1909232d2cfe3561a0af61546bf1f8e2389c3d62",
+    "payloadScheme":  "heimdall.grid.payload/1",
+    "payloadFile":  "payload.sbcPB",
+    "payloadFormat":  "MyObjectBuilder_Definitions/ShipBlueprints, protobuf, uncompressed",
+    "payloadSha256":  "0def186a7177b3122575b4f70a87b26439c497c8c79a77bcb8f49b303b8ae843",
+    "payloadBytes":  240769,
+    "requiredDefinitions":  [
+                                {
+                                    "id":  "MyObjectBuilder_AirVent/AirVentFull",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_AirtightSlideDoor/LargeBlockSlideDoor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Assembler/LargeAssembler",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_BatteryBlock/LargeBlockBatteryBlockWarfare2",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_BroadcastController/LargeBlockBroadcastController",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/ButtonPanelLarge",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/LargeBlockAccessPanel3",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/LargeBlockConsoleModuleButtons",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/LargeBlockInsetButtonPanel",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/LargeButtonPanelPedestal",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/LargeSciFiButtonPanel",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ButtonPanel/LargeSciFiButtonTerminal",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CameraBlock/LargeCameraTopMounted",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CargoContainer/LargeBlockInsetBookshelf",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CargoContainer/LargeBlockLargeIndustrialContainer",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CargoContainer/LargeBlockLockerRoom",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CargoContainer/LargeBlockLockers",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CargoContainer/LargeBlockSmallContainer",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Cockpit/LargeBlockBathroom",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Cockpit/LargeBlockConsoleModuleInvertedCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Cockpit/LargeBlockDesk",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Cockpit/LargeBlockInsetPlantCouch",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Collector/Collector",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Conveyor/ConveyorTubeT",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Conveyor/LargeBlockConveyor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ConveyorConnector/ConveyorTube",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ConveyorConnector/ConveyorTubeCurved",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ConveyorConnector/ConveyorTubeDuct",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ConveyorConnector/ConveyorTubeDuctCurved",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CryoChamber/LargeBlockCryoRoom",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CryoChamber/LargeBlockInsetBed",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/AirDuct1",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/AirDuct2",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/AirDuctCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/AngledInteriorWallA",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/AngledInteriorWallB",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ArmorCenter",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ArmorInvCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ArmorSide",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Catwalk",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkHalf",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkHalfCenterRailing",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkHalfOuterRailing",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkRailingEnd",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkStraight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CatwalkWall",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Corridor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CorridorCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/CorridorT",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ExtendedWindow",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ExtendedWindowCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ExtendedWindowEnd",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/ExtendedWindowRailing",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Freight1",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Freight2",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Freight3",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/GratedHalfStairs",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/GratedHalfStairsMirrored",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/GratedStairs",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/HalfWindow",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmor2x1SlopedSideBasePanelLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmor2x1SlopedSideBasePanelLightInv",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmor2x1SlopedSideTipPanelLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmor2x1SlopedSideTipPanelLightInv",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmorHalfPanelLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmorPanelLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmorSlopedPanelLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeArmorSlopedSidePanelLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBarrelThree",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorCornerInv",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorCornerSquare",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorCornerSquareInverted",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorHalfCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorHalfSlopeCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorHalfSlopeCornerInverted",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorHalfSlopeInverted",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorHalfSlopedCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorSlope",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorSlope2Base",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorSlope2Tip",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockArmorSlopedCornerBase",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockConsoleModuleCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockConveyorCap",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockConveyorPipeCap",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockCylindricalColumn",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockDeskChairless",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockInsetWall",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockInsetWallPillar",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockInsetWallSlope",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockInteriorWall",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeBlockSciFiWall",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeCoverWall",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockEnd",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockHalf",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockHalfSlope",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockSlope",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockSlope2x1Base",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockSlope2x1Tip",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeGridBeamBlockTJunction",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeHalfArmorBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeHalfSlopeArmorBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeStairs",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeSteelCatwalkPlate",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeSymbol4",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeSymbol9",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeWarningSign4",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/LargeWarningSign5",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Passage2",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/PipeWorkBlockB",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/RailingCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/RailingDiagonal",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/RailingDouble",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/RailingHalfLeft",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/RailingHalfRight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/RailingStraight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Shower",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/StorageShelf1",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Truss",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/TrussFloor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/TrussHalf",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/TrussPillar",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/TrussSloped",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/TrussSlopedFrame",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/Window1x2Flat",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/WindowWallLeft",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_CubeBlock/WindowWallRight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Decoy/TrussPillarDecoy",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Door/LargeBlockGate",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Door/LargeBlockNarrowDoor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Door/SlidingHatchDoor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EmissiveBlock/LargeNeonTubesBendDown",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EmissiveBlock/LargeNeonTubesBendUp",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EmissiveBlock/LargeNeonTubesStraight1",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EmissiveBlock/LargeNeonTubesStraightDown",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EmissiveBlock/LargeNeonTubesStraightEnd1",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EmissiveBlock/LargeNeonTubesStraightEnd2",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_EventControllerBlock/EventControllerLarge",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_GravityGenerator/(null)",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_HeatVentBlock/LargeHeatVentBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/CorridorLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/CorridorNarrowStowage",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/LargeBlockInsetKitchen",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/LargeBlockInsetLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/LargeBlockInsetWallLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/LargeBlockLight_1corner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/LargeLightPanel",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/SmallLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_InteriorLight/TrussPillarLight",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Jukebox/LargeBlockInsetEntertainmentCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_LCDPanelsBlock/LabEquipment",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Ladder2/(null)",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Ladder2/LadderShaft",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_LargeGatlingTurret/(null)",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_MedicalRoom/LargeMedicalRoomReskin",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_MotorAdvancedRotor/LargeHingeHead",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_MotorAdvancedStator/LargeHinge",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_MotorRotor/LargeRotor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_MotorStator/LargeStator",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_MyProgrammableBlock/LargeProgrammableBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_OreDetector/LargeOreDetector",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_OxygenGenerator/(null)",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_OxygenTank/(null)",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_OxygenTank/LargeHydrogenTankIndustrial",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_RadioAntenna/LargeBlockCompactRadioAntenna",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_RadioAntenna/LargeBlockRadioAntennaDish",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Reactor/LargeBlockSmallGenerator",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Refinery/LargeRefinery",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_RemoteControl/LargeBlockRemoteControl",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_SensorBlock/LargeBlockSensor",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_SensorBlock/LargeBlockSensorReskin",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ShipConnector/Connector",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_ShipGrinder/LargeShipGrinder",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_SolarPanel/LargeBlockColorableSolarPanel",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_SolarPanel/LargeBlockColorableSolarPanelCorner",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_SolarPanel/LargeBlockColorableSolarPanelCornerInverted",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_SoundBlock/LargeBlockSoundBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TerminalBlock/LargeBlockAccessPanel2",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TerminalBlock/LargeBlockAccessPanel4",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TerminalBlock/LargeBlockSciFiTerminal",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TerminalBlock/LargeCrate",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TimerBlock/TimerBlockLarge",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TransponderBlock/LargeBlockTransponder",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_TurretControlBlock/LargeTurretControlBlock",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_UpgradeModule/LargeEnergyModule",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_UpgradeModule/LargeProductivityModule",
+                                    "modId":  null,
+                                    "version":  null
+                                },
+                                {
+                                    "id":  "MyObjectBuilder_Warhead/LargeExplosiveBarrel",
+                                    "modId":  null,
+                                    "version":  null
+                                }
+                            ],
+    "linkType":  "Mechanical",
+    "verified":  true,
+    "verifiedUnixMs":  1795867912111
+}

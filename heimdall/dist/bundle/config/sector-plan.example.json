@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "units": "km",
+  "host": { "nodeId": "alpha" },
+  "universe": {
+    "bodies": [
+      {
+        "id": "earthlike",
+        "kind": "planet",
+        "name": "Earth-like",
+        "position": [0.0, 0.0, 0.0],
+        "radius": 30.0
+      }
+    ],
+    "sectors": [
+      {
+        "id": "home",
+        "kind": "sphere",
+        "name": "Home (alpha)",
+        "owner": "alpha",
+        "position": [0.0, 0.0, 0.0],
+        "radius": 50.0
+      },
+      {
+        "id": "frontier",
+        "kind": "box",
+        "name": "Frontier (beta)",
+        "owner": "beta",
+        "position": [200.0, 0.0, 0.0],
+        "size": [100.0, 100.0, 100.0]
+      }
+    ]
+  }
+}

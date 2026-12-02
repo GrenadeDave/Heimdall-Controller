@@ -1,0 +1,9 @@
+# Vendor and game reference assemblies (0Harmony.dll, Keen's DLLs): never commit.
+reference/
+
+# Build output
+bin/
+obj/
+# Rust binary sources are code, not build output.
+!rust/**/src/bin/
+*.user

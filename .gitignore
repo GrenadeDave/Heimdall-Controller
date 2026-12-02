@@ -1,0 +1,15 @@
+# Build output
+target/
+bin/
+obj/
+*.user
+.vs/
+
+# Release bundles from heimdall/dist/Build-Release.ps1
+/dist/
+
+# Vendor and game assemblies you supply at build time (never commit them)
+heimdall/reference/
+
+# Scratch output of the offline test scripts in verification/
+.tmp/

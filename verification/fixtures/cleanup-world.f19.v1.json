@@ -1,0 +1,262 @@
+{
+  "schema": "heimdall.cleanup.world-fixture.v1",
+  "fixture": "f19-disposable-fleet-world",
+  "sourceWorld": ".tmp/lab/fixtures/Heimdall Fleet Authored",
+  "copiedWorld": ".tmp/f19-live/instance/Saves/F19Fixture",
+  "worldName": "F19Fixture",
+  "worldId": "7203028f-5a77-4e40-b7d3-d1ad10442e18",
+  "sourceSave": "SANDBOX_0_0_0_.sbs",
+  "sourceSaveSha256": "c277652fa1fe92f01521c430cd1060fddebf7bb8206fba5ea788a391ee100213",
+  "grids": 10,
+  "blocks": 5978,
+  "floatingItems": 20,
+  "playersInSave": 0,
+  "mechanicalGroups": [
+    {
+      "id": "group-ba1f4b7e58094642",
+      "blocks": 1442,
+      "members": [
+        {
+          "gridId": "75358783710659536",
+          "name": "Red Ship",
+          "position": [
+            0.9400974392428907,
+            -56.081086127231174,
+            21.07769378016019
+          ],
+          "blocks": 1442,
+          "size": "Large"
+        }
+      ]
+    },
+    {
+      "id": "group-a331d706606585c4",
+      "blocks": 163,
+      "members": [
+        {
+          "gridId": "84844223111426725",
+          "name": "Red Miner",
+          "position": [
+            1.8411882325599436,
+            -60.302340686654134,
+            33.834073396044914
+          ],
+          "blocks": 163,
+          "size": "Small"
+        }
+      ]
+    },
+    {
+      "id": "group-1626483152cff248",
+      "blocks": 2286,
+      "members": [
+        {
+          "gridId": "95783646977542611",
+          "name": "Red Platform",
+          "position": [
+            12.989433354770881,
+            -57.371271875555976,
+            34.945907744278884
+          ],
+          "blocks": 2187,
+          "size": "Large"
+        },
+        {
+          "gridId": "96558405095676546",
+          "name": "Solar Array Hinge",
+          "position": [
+            14.945520202774787,
+            -102.44740790161995,
+            6.738443346339409
+          ],
+          "blocks": 2,
+          "size": "Large"
+        },
+        {
+          "gridId": "105647867059030586",
+          "name": "Drawbridge",
+          "position": [
+            43.56404952253797,
+            -65.44087904724984,
+            81.31478819401855
+          ],
+          "blocks": 46,
+          "size": "Large"
+        },
+        {
+          "gridId": "108853629959680414",
+          "name": "Solar Panel Array",
+          "position": [
+            -46.43223782334826,
+            -99.97983664307503,
+            14.600784154254143
+          ],
+          "blocks": 49,
+          "size": "Large"
+        },
+        {
+          "gridId": "118449365518356596",
+          "name": "Antenna Dish",
+          "position": [
+            37.2463400765846,
+            -57.51985281739144,
+            67.71906218083495
+          ],
+          "blocks": 2,
+          "size": "Large"
+        }
+      ]
+    },
+    {
+      "id": "group-f1399b0e738a7a79",
+      "blocks": 1128,
+      "members": [
+        {
+          "gridId": "120809128344481657",
+          "name": "Blue Ship",
+          "position": [
+            -905.5014898375084,
+            201.58813744750114,
+            842.3528054669678
+          ],
+          "blocks": 1128,
+          "size": "Large"
+        }
+      ]
+    },
+    {
+      "id": "group-42134a604ee373bb",
+      "blocks": 347,
+      "members": [
+        {
+          "gridId": "128994285600198967",
+          "name": "Blue Team Constructor",
+          "position": [
+            -925.6507207945397,
+            207.0593898889074,
+            772.7931741193115
+          ],
+          "blocks": 347,
+          "size": "Small"
+        }
+      ]
+    },
+    {
+      "id": "group-7f51aa32b69708d9",
+      "blocks": 612,
+      "members": [
+        {
+          "gridId": "136103708479860010",
+          "name": "Red Fighter",
+          "position": [
+            79.96449624295383,
+            -95.8375863713718,
+            70.30672820398831
+          ],
+          "blocks": 612,
+          "size": "Small"
+        }
+      ]
+    }
+  ],
+  "mechanicalLinks": [
+    [
+      "96558405095676546",
+      "95783646977542611",
+      "LargeRotor"
+    ],
+    [
+      "118449365518356596",
+      "95783646977542611",
+      "LargeHingeHead"
+    ],
+    [
+      "105647867059030586",
+      "95783646977542611",
+      "LargeHingeHead"
+    ],
+    [
+      "105647867059030586",
+      "95783646977542611",
+      "LargeHingeHead"
+    ],
+    [
+      "108853629959680414",
+      "96558405095676546",
+      "LargeHingeHead"
+    ]
+  ],
+  "itemsBySubtype": {
+    "ClangCola": 1,
+    "CosmicCoffee": 1,
+    "Detector": 1,
+    "Explosives": 1,
+    "HandDrillItem": 1,
+    "InteriorPlate": 1,
+    "Iron": 7,
+    "Medkit": 1,
+    "Motor": 1,
+    "Powerkit": 1,
+    "SteelPlate": 1,
+    "Thrust": 1,
+    "WelderItem": 2
+  },
+  "expected": {
+    "caveat": "Static save census. Occupancy is assumed false and power is not read until the live probe runs; confirm both from the observation.",
+    "policy-f19-live-all": {
+      "evaluated": 6,
+      "matched": 6,
+      "excluded": 0,
+      "held": 0,
+      "next": {
+        "group-ba1f4b7e58094642": "remove",
+        "group-a331d706606585c4": "remove",
+        "group-1626483152cff248": "remove",
+        "group-f1399b0e738a7a79": "remove",
+        "group-42134a604ee373bb": "remove",
+        "group-7f51aa32b69708d9": "remove"
+      }
+    },
+    "policy-f19-live-small": {
+      "evaluated": 6,
+      "matched": 3,
+      "excluded": 3,
+      "held": 0,
+      "next": {
+        "group-ba1f4b7e58094642": "remove",
+        "group-a331d706606585c4": "excluded",
+        "group-1626483152cff248": "remove",
+        "group-f1399b0e738a7a79": "remove",
+        "group-42134a604ee373bb": "excluded",
+        "group-7f51aa32b69708d9": "excluded"
+      }
+    },
+    "policy-f19-live-distance": {
+      "evaluated": 6,
+      "matched": 0,
+      "excluded": 0,
+      "held": 6,
+      "reason": "presence-unavailable"
+    },
+    "policy-f19-grids-require-beacon": {
+      "evaluated": 6,
+      "matched": 0,
+      "excluded": 0,
+      "held": 6,
+      "reason": "protection-signal-missing"
+    },
+    "policy-f19-live-items": {
+      "evaluated": 20,
+      "matched": 20,
+      "excluded": 0,
+      "held": 0
+    },
+    "policy-f19-live-subtypes": {
+      "evaluated": 20,
+      "matched": 9,
+      "excluded": 11,
+      "held": 0,
+      "reason": "subtype-not-selected"
+    }
+  }
+}

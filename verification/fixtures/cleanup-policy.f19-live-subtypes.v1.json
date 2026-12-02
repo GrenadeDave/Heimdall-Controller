@@ -1,0 +1,22 @@
+{
+  "id": "policy-f19-live-subtypes",
+  "revision": 1,
+  "name": "F19 live world item subtypes",
+  "job": "floating-items",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "any",
+    "power": "any",
+    "minBlocks": null,
+    "maxBlocks": null,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": null,
+    "itemSubtypes": ["Iron", "SteelPlate", "Motor"],
+    "protectZones": false
+  }
+}

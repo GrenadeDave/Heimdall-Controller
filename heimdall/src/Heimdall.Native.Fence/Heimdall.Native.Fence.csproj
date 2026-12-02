@@ -1,0 +1,91 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Fence</AssemblyName>
+    <RootNamespace>Heimdall.Native.Fence</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+    <!-- heimdall/reference is gitignored: put 0Harmony.dll there;
+         Build-Release passes its pinned copy (HarmonyLib 2.4.2.0). -->
+    <HarmonyReference Condition="'$(HarmonyReference)' == ''">$(MSBuildThisFileDirectory)..\..\reference\0Harmony.dll</HarmonyReference>
+  </PropertyGroup>
+
+  <!-- L5-07 INFO: lab switches (HEIMDALL_LAB_*) exist only in a lab build:
+       dotnet build -c Release -p:HeimdallLab=true  (output in bin\Lab). -->
+  <PropertyGroup Condition="'$(HeimdallLab)' == 'true'">
+    <DefineConstants>$(DefineConstants);HEIMDALL_LAB</DefineConstants>
+    <OutputPath>bin\Lab\</OutputPath>
+    <IntermediateOutputPath>obj\Lab\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <!-- The versioned grid fingerprint (L2). Heimdall.Native.Shared.dll must land
+       beside this assembly in the staged plugin folder. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Heimdall.Native.Shared\Heimdall.Native.Shared.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Engine: never copied, the plugin runs inside the server. -->
+    <Reference Include="VRage">
+      <HintPath>$(EngineRoot)\VRage.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(EngineRoot)\VRage.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(EngineRoot)\VRage.Math.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(EngineRoot)\VRage.Library.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders">
+      <HintPath>$(EngineRoot)\SpaceEngineers.ObjectBuilders.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.Game">
+      <HintPath>$(EngineRoot)\SpaceEngineers.Game.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- The bridge client, wire DTOs and atomic file rules, shared verbatim with
+         Destination so both sides speak exactly the same channel. -->
+    <Compile Include="..\Heimdall.Native.Destination\ActivationGrant.cs" Link="Channel\ActivationGrant.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeClient.cs" Link="Channel\BridgeClient.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\BridgeCredential.cs" Link="Channel\BridgeCredential.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\StagingFiles.cs" Link="Channel\StagingFiles.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\TransferWire.cs" Link="Channel\TransferWire.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\HoldTracker.cs" Link="Channel\HoldTracker.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\ConcealLeases.cs" Link="Channel\ConcealLeases.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\TransferPayload.cs" Link="Channel\TransferPayload.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\LabIdentity.cs" Link="Channel\LabIdentity.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\SdkEvents.cs" Link="Channel\SdkEvents.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\LabSwitch.cs" Link="Channel\LabSwitch.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\CharacterFingerprint.cs" Link="Channel\CharacterFingerprint.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\CharacterReader.cs" Link="Channel\CharacterReader.cs" />
+    <Compile Include="..\..\client-mod\HeimdallClient\Data\Scripts\HeimdallClient\HeimdallMoveMessage.cs" Link="Channel\HeimdallMoveMessage.cs" />
+    <!-- Grant receipt parsing (framework assembly, not shipped). -->
+    <Reference Include="System.Web.Extensions" />
+    <!-- Heimdall is a runtime dependency of the plugin, not of the server:
+         it must land next to this assembly so the loader can resolve it. -->
+    <Reference Include="0Harmony">
+      <HintPath>$(HarmonyReference)</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Lane L7: the server half of the in-game player panel. Load it with
+       Keen's -plugin, in the SAME -plugin list as Heimdall.Native.Commands
+       (Keen reads only the first -plugin switch). Heimdall.Sdk.dll goes
+       beside it. -->
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>Heimdall.Native.Panel</AssemblyName>
+    <RootNamespace>Heimdall.Native.Panel</RootNamespace>
+    <Version>0.2.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EngineRoot Condition="'$(EngineRoot)' == ''">C:\Program Files (x86)\Steam\steamapps\common\SpaceEngineersDedicatedServer\DedicatedServer64</EngineRoot>
+  </PropertyGroup>
+
+  <!-- As Fence and Destination (L1-10): the lab switches (HEIMDALL_PANEL_LAB_*)
+       exist only in a lab build: dotnet build -c Release -p:HeimdallLab=true
+       (output in bin\Lab). The release DLL ignores them. -->
+  <PropertyGroup Condition="'$(HeimdallLab)' == 'true'">
+    <DefineConstants>$(DefineConstants);HEIMDALL_LAB</DefineConstants>
+    <OutputPath>bin\Lab\</OutputPath>
+    <IntermediateOutputPath>obj\Lab\</IntermediateOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The client mod's panel wire: one source for server and client. -->
+    <Compile Include="..\..\client-mod\HeimdallClient\Data\Scripts\HeimdallClient\HeimdallPanelMessage.cs" Link="HeimdallPanelMessage.cs" />
+    <!-- Lab only: bind a Steam ID to a world identity without a client (L1's helper, read-only link). -->
+    <Compile Include="..\Heimdall.Native.Destination\LabIdentity.cs" Link="LabIdentity.cs" />
+    <Compile Include="..\Heimdall.Native.Destination\LabSwitch.cs" Link="LabSwitch.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Heimdall.Sdk\Heimdall.Sdk.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Engine: never copied, the plugin runs inside the server. -->
+    <Reference Include="VRage"><HintPath>$(EngineRoot)\VRage.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Game"><HintPath>$(EngineRoot)\VRage.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Library"><HintPath>$(EngineRoot)\VRage.Library.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="VRage.Math"><HintPath>$(EngineRoot)\VRage.Math.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Sandbox.Common"><HintPath>$(EngineRoot)\Sandbox.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Sandbox.Game"><HintPath>$(EngineRoot)\Sandbox.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+
+</Project>

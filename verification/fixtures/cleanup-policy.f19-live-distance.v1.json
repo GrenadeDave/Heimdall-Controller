@@ -1,0 +1,22 @@
+{
+  "id": "policy-f19-live-distance",
+  "revision": 1,
+  "name": "F19 live world player distance",
+  "job": "grid-groups",
+  "enabled": true,
+  "batchLimit": 50,
+  "archiveBeforeRemoval": false,
+  "requiredSignals": ["ownership", "power", "presence", "authority"],
+  "requiredZoneProviders": [],
+  "filters": {
+    "ownership": "any",
+    "power": "any",
+    "minBlocks": null,
+    "maxBlocks": null,
+    "minAgeMs": null,
+    "maxIdleMs": null,
+    "minPlayerDistanceM": 100.0,
+    "itemSubtypes": null,
+    "protectZones": false
+  }
+}

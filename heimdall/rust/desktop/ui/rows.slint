@@ -1,0 +1,155 @@
+// Shared list pieces (L3-06, shared since L3-08): one row-card shape with
+// per-row actions, section panels, headings and loading/empty/error/
+// "not available yet" lines. Rows raise `action(list, key, action)`.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip } from "controls.slint";
+
+export struct MRow {
+    key: string,
+    title: string,
+    subtitle: string,
+    detail: string,
+    status: string,
+    tone: int,
+    // Action names; labels come from the same strings ("Restore", "Cancel", …).
+    actions: [string],
+    selected: bool,
+}
+
+export struct MInfo {
+    label: string,
+    value: string,
+}
+
+// One list section's state.
+export struct MState {
+    // 0 idle, 1 loading, 2 ready, 3 error, 4 not available yet.
+    phase: int,
+    title: string,
+    note: string,
+}
+
+// Loading / empty / error / not-available line for a list.
+export component StateLine inherits Rectangle {
+    in property <MState> state;
+    in property <bool> empty;
+    in property <string> empty-text;
+    // Takes no space when hidden, so lists start right under their heading.
+    property <bool> shown: root.state.phase != 2 || root.empty;
+    height: root.shown ? line.preferred-height + 8px : 0px;
+    visible: root.shown;
+    accessible-role: text;
+    accessible-label: line-text.text;
+    line := HorizontalLayout {
+        spacing: 8px;
+        Icon {
+            width: 20px;
+            text: root.state.phase == 1 ? Glyph.clock : root.state.phase == 3 ? Glyph.warning : root.state.phase == 4 ? Glyph.info : Glyph.list;
+            color: root.state.phase == 3 ? Theme.bad : root.state.phase == 4 ? Theme.amber : Theme.text-dim;
+        }
+        line-text := Text {
+            text: root.state.phase == 1 ? "Loading…"
+                : root.state.phase == 0 ? "Not loaded yet. Choose Refresh."
+                : root.state.phase == 2 ? root.empty-text
+                : root.state.title + (root.state.note != "" ? ". " + root.state.note : "");
+            font-size: 13px;
+            color: root.state.phase == 3 ? Theme.bad : root.state.phase == 4 ? Theme.amber : Theme.text-dim;
+            wrap: word-wrap;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component RowCard inherits Rectangle {
+    in property <MRow> item;
+    in property <string> list;
+    in property <bool> narrow;
+    callback action(string, string, string);
+    border-radius: 10px;
+    background: root.item.selected ? #39d0f01c : Theme.control;
+    border-width: 1px;
+    border-color: root.item.selected ? Theme.cyan : Theme.control-border;
+    accessible-role: groupbox;
+    accessible-label: root.item.title + (root.item.status != "" ? ", " + root.item.status : "");
+    VerticalLayout {
+        padding: 12px;
+        spacing: 4px;
+        HorizontalLayout {
+            spacing: 8px;
+            Text { text: root.item.title; font-size: 14px; font-weight: 600; color: Theme.text; overflow: elide; vertical-alignment: center; horizontal-stretch: 1; }
+            if root.item.status != "": Chip { label: root.item.status; tone: root.item.tone; }
+        }
+        if root.item.subtitle != "": Text { text: root.item.subtitle; font-size: 12px; color: Theme.cyan; wrap: word-wrap; }
+        if root.item.detail != "": Text { text: root.item.detail; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+        if root.item.actions.length > 0: HorizontalLayout {
+            spacing: 6px;
+            alignment: start;
+            for a in root.item.actions: HButton {
+                label: a;
+                font-size: 12px;
+                min-height: 32px;
+                preferred-height: 34px;
+                accessible-name: a + " " + root.item.title;
+                clicked => { root.action(root.list, root.item.key, a); }
+            }
+        }
+    }
+}
+
+export component RowList inherits VerticalLayout {
+    in property <[MRow]> rows;
+    in property <string> list;
+    in property <bool> narrow;
+    callback action(string, string, string);
+    spacing: 8px;
+    for r in root.rows: RowCard { item: r; list: root.list; narrow: root.narrow; action(l, k, a) => { root.action(l, k, a); } }
+}
+
+export component Heading inherits HorizontalLayout {
+    in property <string> text;
+    in property <string> note;
+    callback refresh();
+    in property <bool> show-refresh: true;
+    // Narrow windows: the title elides and Refresh is icon-only, so the row
+    // never grows wider than the window (L3-10, 320 px).
+    in property <bool> narrow;
+    spacing: 10px;
+    height: 34px;
+    Text { text: root.text; font-size: 15px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: root.narrow ? 1 : 0; overflow: elide; }
+    Text { text: root.note; font-size: 12px; color: Theme.text-dim; vertical-alignment: center; overflow: elide; horizontal-stretch: 1; }
+    if root.show-refresh: HButton {
+        icon: Glyph.refresh; label: "Refresh"; icon-only: root.narrow; font-size: 12px; min-height: 32px; preferred-height: 32px;
+        accessible-name: "Refresh " + root.text;
+        clicked => { root.refresh(); }
+    }
+}
+
+// Label beside value; on narrow windows label above value, so a long value
+// wraps without overlapping what follows.
+export component InfoList inherits VerticalLayout {
+    in property <[MInfo]> rows;
+    in property <bool> narrow;
+    spacing: root.narrow ? 6px : 2px;
+    for r in root.rows: VerticalLayout {
+        accessible-role: text;
+        accessible-label: r.label + ": " + r.value;
+        if root.narrow: Text { text: r.label; color: Theme.text-dim; font-size: 11px; accessible-role: none; }
+        if root.narrow: Text { text: r.value; color: Theme.text; font-size: 12px; wrap: word-wrap; accessible-role: none; }
+        if !root.narrow: HorizontalLayout {
+            spacing: 12px;
+            min-height: 24px;
+            Text { text: r.label; color: Theme.text-dim; font-size: 12px; width: 120px; accessible-role: none; }
+            Text { text: r.value; color: Theme.text; font-size: 12px; wrap: word-wrap; horizontal-stretch: 1; accessible-role: none; }
+        }
+    }
+}
+
+export component Section inherits Panel {
+    VerticalLayout {
+        padding: 16px;
+        spacing: 10px;
+        @children
+    }
+}
+

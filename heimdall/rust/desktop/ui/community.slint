@@ -1,0 +1,333 @@
+// Players page (L3-08, L3-09): who is online now (L5 presence), factions and
+// players known to the cluster (L1 registry), and the cross-server chat log
+// with mute and unmute (L5 mutes). Factions are read-only: they are changed
+// in game, where the Controller arbitrates every change.
+
+import { Theme, Glyph } from "theme.slint";
+import { Icon, Panel, HButton, Chip, HField, ChoiceRow, Segmented } from "controls.slint";
+import { MRow, MInfo, MState, StateLine, RowList, Heading, InfoList, Section } from "rows.slint";
+
+export struct ChatItem {
+    seq: string,
+    author: string,
+    steam: string,
+    node: string,
+    time: string,
+    text: string,
+    muted: bool,
+}
+
+export global CommunityData {
+    // 0 Online now, 1 Factions, 2 People, 3 Chat.
+    in-out property <int> section;
+    // Online now
+    in property <MState> online-state;
+    in property <string> online-summary;
+    in property <int> online-tone;
+    in property <string> online-note;
+    in property <[MRow]> online;
+    // Factions
+    in property <MState> factions-state;
+    in property <[MRow]> factions;
+    in property <string> faction-title;
+    in property <[MInfo]> faction-info;
+    in property <[MRow]> members;
+    // Players
+    in-out property <string> lookup;
+    in property <MState> identity-state;
+    in property <string> identity-title;
+    in property <[MInfo]> identity-info;
+    in property <[MRow]> players;
+    in property <string> players-note;
+    // Everyone the cluster knows (L1 F3 identities list), paged.
+    in property <MState> known-state;
+    in property <[MRow]> known;
+    in property <string> known-note;
+    in property <bool> known-more;
+    // Chat
+    in property <MState> chat-state;
+    in property <[ChatItem]> chat;
+    in property <string> chat-status;
+    in property <bool> chat-live;
+    in property <string> chat-note;
+    in property <MState> mutes-state;
+    in property <[MRow]> mutes;
+    // Mute / unmute confirmation (in the page).
+    in property <string> confirm-text;
+    in property <string> confirm-label;
+    in property <bool> confirm-mute;
+    in-out property <string> mute-reason;
+    in-out property <string> mute-duration: "1 hour";
+    callback load(int);
+    callback row-action(string, string, string);
+    callback look-up();
+    callback confirm();
+    callback cancel();
+}
+
+component OnlineSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Online now"; note: root.narrow ? "" : "Everyone on every server, updated every few seconds"; refresh => { CommunityData.load(0); } }
+        if CommunityData.online-summary != "": HorizontalLayout {
+            alignment: start;
+            Chip { label: CommunityData.online-summary; tone: CommunityData.online-tone; }
+        }
+        if CommunityData.online-note != "": Text { text: CommunityData.online-note; font-size: 12px; color: Theme.amber; wrap: word-wrap; }
+        StateLine { state: CommunityData.online-state; empty: CommunityData.online.length == 0; empty-text: "Nobody is online right now."; }
+        RowList { rows: CommunityData.online; list: "online"; narrow: root.narrow; action(l, k, a) => { CommunityData.row-action(l, k, a); } }
+    }
+}
+
+component FactionsSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Factions"; note: root.narrow ? "" : "Every faction in the cluster, from the Controller's registry"; refresh => { CommunityData.load(1); } }
+        StateLine { state: CommunityData.factions-state; empty: CommunityData.factions.length == 0; empty-text: "No factions yet. Players create them in game; they appear here once a server reports them."; }
+        RowList { rows: CommunityData.factions; list: "factions"; narrow: root.narrow; action(l, k, a) => { CommunityData.row-action(l, k, a); } }
+    }
+}
+
+component FactionDetail inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    if CommunityData.faction-title != "": Section {
+        Heading { text: CommunityData.faction-title; note: "Members and ranks"; show-refresh: false; }
+        InfoList { rows: CommunityData.faction-info; narrow: root.narrow; }
+        RowList { rows: CommunityData.members; list: "members"; narrow: root.narrow; action(l, k, a) => { CommunityData.row-action(l, k, a); } }
+    }
+    if CommunityData.faction-title == "" && !root.narrow: Section {
+        Heading { text: "Members"; note: ""; show-refresh: false; }
+        Text { text: "Choose Show members on a faction."; font-size: 13px; color: Theme.text-dim; wrap: word-wrap; }
+    }
+}
+
+component PlayersSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        Heading { narrow: root.narrow; text: "Find a player"; note: root.narrow ? "" : "Their cluster-wide identity, faction and limits"; show-refresh: false; }
+        HorizontalLayout {
+            spacing: 8px;
+            HField { label: "Steam ID"; numeric: true; text <=> CommunityData.lookup; horizontal-stretch: 1; }
+            VerticalLayout {
+                alignment: end;
+                HButton { icon: Glyph.search; label: "Look up"; icon-only: root.narrow; primary: true; accessible-name: "Look up player"; clicked => { CommunityData.look-up(); } }
+            }
+        }
+        StateLine { state: CommunityData.identity-state; empty: false; empty-text: ""; }
+        if CommunityData.identity-title != "": Text { text: CommunityData.identity-title; font-size: 16px; font-weight: 600; color: Theme.text; wrap: word-wrap; }
+        InfoList { rows: CommunityData.identity-info; narrow: root.narrow; }
+    }
+    Section {
+        Heading { narrow: root.narrow; text: "Everyone the cluster knows"; note: root.narrow ? "" : CommunityData.known-note; refresh => { CommunityData.load(2); } }
+        StateLine { state: CommunityData.known-state; empty: CommunityData.known.length == 0; empty-text: "No players yet. A server records each player the first time they join."; }
+        RowList { rows: CommunityData.known; list: "known"; narrow: root.narrow; action(l, k, a) => { CommunityData.row-action(l, k, a); } }
+        if CommunityData.known-more: HorizontalLayout {
+            alignment: start;
+            HButton { icon: Glyph.down; label: "Show more"; accessible-name: "Show more players"; clicked => { CommunityData.load(5); } }
+        }
+    }
+    // Until the full list is available, the faction members stand in for it.
+    if CommunityData.known-state.phase != 2: Section {
+        Heading { narrow: root.narrow; text: "Players in factions"; note: root.narrow ? "" : CommunityData.players-note; refresh => { CommunityData.load(1); } }
+        StateLine { state: CommunityData.factions-state; empty: CommunityData.players.length == 0; empty-text: "Nobody is in a faction yet."; }
+        RowList { rows: CommunityData.players; list: "players"; narrow: root.narrow; action(l, k, a) => { CommunityData.row-action(l, k, a); } }
+    }
+}
+
+component ChatLine inherits Rectangle {
+    in property <ChatItem> item;
+    border-radius: 8px;
+    background: Theme.control;
+    accessible-role: text;
+    accessible-label: root.item.author + " on " + root.item.node + ", " + root.item.time + ": " + root.item.text;
+    height: body.preferred-height;
+    body := VerticalLayout {
+        padding: 10px;
+        spacing: 3px;
+        HorizontalLayout {
+            spacing: 8px;
+            Text { text: root.item.author; font-size: 13px; font-weight: 600; color: Theme.text; overflow: elide; horizontal-stretch: 0; vertical-alignment: center; accessible-role: none; }
+            Text { text: root.item.node; font-size: 12px; color: Theme.cyan; horizontal-stretch: 0; vertical-alignment: center; accessible-role: none; }
+            if root.item.muted: Chip { label: "muted"; tone: 3; }
+            Rectangle { }
+            Text { text: root.item.time; font-size: 11px; color: Theme.text-faint; horizontal-stretch: 0; vertical-alignment: center; accessible-role: none; }
+            HButton {
+                label: root.item.muted ? "Unmute" : "Mute";
+                font-size: 12px;
+                min-height: 28px;
+                preferred-height: 28px;
+                horizontal-stretch: 0;
+                accessible-name: (root.item.muted ? "Unmute " : "Mute ") + root.item.author;
+                clicked => { CommunityData.row-action("chat", root.item.steam, root.item.muted ? "Unmute" : "Mute"); }
+            }
+        }
+        Text { text: root.item.text; font-size: 13px; color: root.item.muted ? Theme.text-dim : Theme.text; wrap: word-wrap; accessible-role: none; }
+    }
+}
+
+component ChatSection inherits VerticalLayout {
+    in property <bool> narrow;
+    spacing: 14px;
+    Section {
+        HorizontalLayout {
+            spacing: 10px;
+            height: 34px;
+            Text { text: "Cross-server chat"; font-size: 15px; font-weight: 600; color: Theme.text; vertical-alignment: center; horizontal-stretch: 0; }
+            if CommunityData.chat-status != "": Chip { label: CommunityData.chat-status; tone: CommunityData.chat-live ? 1 : 2; }
+            Rectangle { }
+        }
+        Text { text: "Global chat from every server, newest first. The console cannot post. Mute stops a player's chat on every server; you confirm first."; font-size: 12px; color: Theme.text-dim; wrap: word-wrap; }
+        if CommunityData.chat-note != "": HorizontalLayout {
+            spacing: 8px;
+            Icon { text: Glyph.info; width: 18px; color: Theme.amber; }
+            Text { text: CommunityData.chat-note; font-size: 12px; color: Theme.amber; wrap: word-wrap; vertical-alignment: center; }
+        }
+        StateLine { state: CommunityData.chat-state; empty: CommunityData.chat.length == 0; empty-text: "No messages in the last 24 hours. New ones appear here as players chat."; }
+        for m in CommunityData.chat: ChatLine { item: m; }
+    }
+    Section {
+        Heading { narrow: root.narrow; text: "Muted players"; note: root.narrow ? "" : "In force on every server"; refresh => { CommunityData.load(3); } }
+        StateLine { state: CommunityData.mutes-state; empty: CommunityData.mutes.length == 0; empty-text: "Nobody is muted."; }
+        RowList { rows: CommunityData.mutes; list: "mutes"; narrow: root.narrow; action(l, k, a) => { CommunityData.row-action(l, k, a); } }
+    }
+}
+
+export component CommunityPage inherits Rectangle {
+    in property <bool> narrow;
+    VerticalLayout {
+        padding: root.narrow ? 8px : 16px;
+        padding-bottom: 0px;
+        spacing: 10px;
+        Segmented {
+            height: 40px;
+            labels: root.narrow ? ["Online", "Factions", "People", "Chat"] : ["Online now", "Factions", "People", "Chat"];
+            current <=> CommunityData.section;
+            changed current => { CommunityData.load(self.current); }
+        }
+        Flickable {
+            VerticalLayout {
+                padding-top: 4px;
+                padding-bottom: 16px;
+                alignment: start;
+                if CommunityData.section == 0: OnlineSection { narrow: root.narrow; }
+                if CommunityData.section == 1 && root.narrow: VerticalLayout {
+                    spacing: 14px;
+                    FactionDetail { narrow: true; }
+                    FactionsSection { narrow: true; }
+                }
+                if CommunityData.section == 1 && !root.narrow: HorizontalLayout {
+                    spacing: 14px;
+                    VerticalLayout { horizontal-stretch: 1; alignment: start; FactionsSection { } }
+                    VerticalLayout { horizontal-stretch: 1; alignment: start; FactionDetail { } }
+                }
+                if CommunityData.section == 2: PlayersSection { narrow: root.narrow; }
+                if CommunityData.section == 3: ChatSection { narrow: root.narrow; }
+            }
+        }
+    }
+    if CommunityData.confirm-text != "": Rectangle {
+        background: #02060bcc;
+        TouchArea { }
+        FocusScope {
+            init => { cancel-button.focus(); }
+            key-pressed(event) => {
+                if (event.text == Key.Escape) {
+                    CommunityData.cancel();
+                    return accept;
+                }
+                return reject;
+            }
+            Panel {
+                x: (root.width - self.width) / 2;
+                y: (root.height - self.height) / 2;
+                width: min(root.width - 24px, 480px);
+                height: confirm.preferred-height;
+                background: Theme.panel-solid;
+                accessible-role: groupbox;
+                accessible-label: "Confirm";
+                confirm := VerticalLayout {
+                    padding: 20px;
+                    spacing: 12px;
+                    HorizontalLayout {
+                        spacing: 10px;
+                        Icon { text: Glyph.warning; color: Theme.amber; width: 22px; }
+                        Text { text: CommunityData.confirm-text; font-size: 14px; color: Theme.text; wrap: word-wrap; }
+                    }
+                    if CommunityData.confirm-mute: HField { label: "Reason (kept in the audit log)"; text <=> CommunityData.mute-reason; }
+                    if CommunityData.confirm-mute: ChoiceRow { label: "For"; options: ["1 hour", "1 day", "Until unmuted"]; value <=> CommunityData.mute-duration; }
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        cancel-button := HButton { max-width: self.min-width; icon: Glyph.close; label: "Cancel"; clicked => { CommunityData.cancel(); } }
+                        HButton {
+                            max-width: self.min-width; primary: true; icon: Glyph.chevron;
+                            label: CommunityData.confirm-label;
+                            accessible-name: "Confirm: " + CommunityData.confirm-label;
+                            clicked => { CommunityData.confirm(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// First run: no Controller has answered yet (and, on Servers, no supervisor).
+export component WelcomePanel inherits Rectangle {
+    in property <bool> narrow;
+    in property <string> detail;
+    callback guide();
+    callback setup();
+    Flickable {
+        VerticalLayout {
+            padding: root.narrow ? 12px : 24px;
+            alignment: start;
+            HorizontalLayout {
+                alignment: center;
+                Panel {
+                    max-width: 720px;
+                    accessible-role: groupbox;
+                    accessible-label: "Welcome to Heimdall";
+                    VerticalLayout {
+                        padding: root.narrow ? 16px : 28px;
+                        spacing: 14px;
+                        HorizontalLayout {
+                            spacing: 12px;
+                            Icon { text: Glyph.welcome; width: 28px; font-size: 24px; }
+                            Text { text: "Welcome to Heimdall"; font-size: root.narrow ? 20px : 24px; font-weight: 600; color: Theme.text; vertical-alignment: center; wrap: word-wrap; }
+                        }
+                        Text { text: "Heimdall runs your Space Engineers servers. Nothing is running on this PC yet, so there is nothing to show here."; font-size: 14px; color: Theme.text-dim; wrap: word-wrap; }
+                        for s[i] in [
+                            "Start everything with Start-Heimdall.ps1 in the Heimdall folder. The first time, also tell it where your dedicated server and world are: the Guide shows how.",
+                            "This window connects by itself as soon as the Controller answers. There is nothing to click.",
+                            "Planning a new server first? Server setup works without anything running.",
+                        ]: HorizontalLayout {
+                            spacing: 10px;
+                            accessible-role: text;
+                            accessible-label: (i + 1) + ". " + s;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 12px;
+                                background: Theme.cyan-soft;
+                                Text { text: i + 1; font-size: 12px; color: Theme.cyan; accessible-role: none; }
+                            }
+                            Text { text: s; font-size: 14px; color: Theme.text; wrap: word-wrap; vertical-alignment: center; accessible-role: none; }
+                        }
+                        if root.detail != "": Text { text: root.detail; font-size: 12px; color: Theme.text-faint; wrap: word-wrap; }
+                        HorizontalLayout {
+                            spacing: 8px;
+                            alignment: start;
+                            HButton { icon: Glyph.help; label: "Open the Guide"; primary: true; clicked => { root.guide(); } }
+                            HButton { icon: Glyph.settings; label: root.narrow ? "Plan a server" : "Plan a new server"; clicked => { root.setup(); } }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
